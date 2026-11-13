@@ -107,7 +107,8 @@ def test_slug_state_explains_why_a_slug_cannot_be_used(app: App) -> None:
     }
     for slug in ("www", "Villa Sol", "a"):
         state = service.slug_state(slug)
-        assert state["available"] is False and state["reason"]
+        assert state["available"] is False
+        assert state["reason"].startswith("slug ")
 
 
 def test_the_page_and_the_api_answer_on_loopback(server: tuple[str, int]) -> None:

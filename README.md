@@ -45,6 +45,29 @@ flowchart LR
 
 `run` chains discover to draft for one location and stops before anything is sent.
 
+## Measured run
+
+`run agoda -l "Seminyak, Bali" -t villa -n 20 --enrich 4 --media 1` on a Ryzen 9 4900H laptop, 14 November 2026, default settings. Wall time 212 seconds:
+
+| Step | Result |
+|---|---|
+| Discover | 20 villas from one search page (the site reported 2,686 matches), each with price, rating, coordinates and 10 photos |
+| Enrich (best 4) | Detail pages read (100+ photos each), own website found through Google Maps for all 4, business address found for all 4 |
+| Media (best 1) | 16 photos downloaded; teaser 16:9 and 9:16, 21 seconds each, about 55 seconds of rendering per film at 1080p; preview tour with 6 scenes |
+| Draft | One email draft to the villa's `info@` address with the preview link, waiting for review |
+
+Each adapter was also run on its own against the live site that day:
+
+| Source | Query | Result |
+|---|---|---|
+| Agoda | villas in Seminyak, limit 60 | 60 listings in 39 s; 143 and 119 photos on two detail pages |
+| Booking.com | villas in Mykonos, limit 40 | 40 listings in 42 s; 88 and 72 captioned photos on two detail pages |
+| Airbnb | villas on Palm Jumeirah, limit 30 | 30 listings in 8 s; 47 and 40 photos with room names |
+| Google Maps | "luxury villa rental", Palm Jumeirah, limit 30 | 30 places in 12 s, 24 with a website, 14 with a phone |
+| Contact finder | 10 villa and riad websites | A usable business address on 8; one site had none and one answered with a captcha wall |
+
+Sites change. When an adapter stops finding what it reads it raises an error naming the missing part, and its parser tests show which recorded payload no longer matches.
+
 ## Install
 
 Windows 11 x64 is the tested platform.

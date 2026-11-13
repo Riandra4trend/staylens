@@ -50,6 +50,11 @@ SESSION_PATTERN = re.compile(r"^[a-f0-9]{16}$")
 WRITE_HEADER = "X-StayLens-Form"
 
 
+def plain(exc: Exception) -> str:
+    """An error as the page shows it: without the provisioning step tag in front."""
+    return re.sub(r"^\[\w+\]\s*", "", str(exc))
+
+
 def safe_file_name(name: str) -> str | None:
     """A bare, harmless file name with an allowed image suffix, or None."""
     base = Path(name.replace("\\", "/")).name
@@ -124,7 +129,7 @@ class OrderService:
             validate_slug(slug, self.app.db, self.app.cfg)
             return {"available": True, "hostname": hostname_for(slug, self.app.cfg)}
         except StayLensError as exc:
-            return {"available": False, "reason": str(exc)}
+            return {"available": False, "reason": plain(exc)}
 
     def leads(self) -> list[dict[str, Any]]:
         """Leads whose photos are already on disk, so a tour can be built from them."""
@@ -294,6 +299,9 @@ def make_handler(service: OrderService, allowed_hosts: set[str]) -> type[BaseHTT
             url = urlsplit(self.path)
             if url.path == "/":
                 self._send(HTTPStatus.OK, page, "text/html; charset=utf-8")
+            elif url.path == "/favicon.ico":
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.end_headers()
             elif url.path == "/api/info":
                 self._json(service.info())
             elif url.path == "/api/leads":
@@ -337,7 +345,7 @@ def make_handler(service: OrderService, allowed_hosts: set[str]) -> type[BaseHTT
                 ]
                 self._json({"error": "; ".join(problems)}, HTTPStatus.UNPROCESSABLE_ENTITY)
             except (ValueError, KeyError, StayLensError) as exc:
-                self._json({"error": str(exc)}, HTTPStatus.UNPROCESSABLE_ENTITY)
+                self._json({"error": plain(exc)}, HTTPStatus.UNPROCESSABLE_ENTITY)
 
     return Handler
 

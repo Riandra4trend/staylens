@@ -16,6 +16,7 @@ from typing import Annotated, Literal, cast
 import typer
 from rich.console import Console
 from rich.logging import RichHandler
+from rich.markup import escape
 from rich.table import Table
 
 from staylens import pipeline
@@ -24,6 +25,7 @@ from staylens.config import DEFAULT_CONFIG_NAME, load_yaml
 from staylens.doctor import run_checks
 from staylens.errors import ConfigError, QuotaExceededError, StayLensError
 from staylens.fetch.browser import BrowserSession
+from staylens.provision.runner import STEPS
 from staylens.regions import REGIONS, region_locations
 from staylens.schemas.common import utcnow
 from staylens.schemas.leads import LeadRecord, LeadStage, PropertyType, SearchQuery
@@ -91,12 +93,12 @@ def open_app(ctx: typer.Context) -> Iterator[App]:
             yield loaded
     except QuotaExceededError as exc:
         console.print(
-            f"[yellow]Usage limit reached:[/] {exc}\nFinished reasoning calls are cached; "
-            "run the same command again later to continue."
+            f"[yellow]Usage limit reached:[/] {escape(str(exc))}\nFinished reasoning calls are "
+            "cached; run the same command again later to continue."
         )
         raise typer.Exit(code=1) from exc
     except StayLensError as exc:
-        console.print(f"[red]Error:[/] {exc}", highlight=False)
+        console.print(f"[red]Error:[/] {escape(str(exc))}", highlight=False)
         raise typer.Exit(code=1) from exc
 
 
@@ -211,7 +213,7 @@ def discover(
                 try:
                     report = pipeline.discover(loaded, source, query, session)
                 except StayLensError as exc:
-                    table.add_row(place, "-", "-", f"[red]{exc}[/]")
+                    table.add_row(place, "-", "-", f"[red]{escape(str(exc))}[/]")
                     continue
                 table.add_row(place, str(report.found), str(report.new), str(report.filtered_out))
         console.print(table)
@@ -239,9 +241,9 @@ def leads_list(
             listing = lead.listing
             table.add_row(
                 lead.lead_id,
-                listing.name[:42],
+                escape(listing.name[:42]),
                 listing.property_type or "-",
-                ", ".join(p for p in (listing.city, listing.country_code) if p)[:28] or "-",
+                escape(", ".join(p for p in (listing.city, listing.country_code) if p)[:28]) or "-",
                 lead.score.tier if lead.score else "-",
                 f"{lead.score.score:g}" if lead.score else "-",
                 lead.stage,
@@ -263,7 +265,7 @@ def leads_show(ctx: typer.Context, lead_id: str) -> None:
         if lead.score:
             console.print(f"tier [bold]{lead.score.tier}[/] ({lead.score.score:g})")
             for reason in lead.score.reasons:
-                console.print(f"  {reason}", highlight=False)
+                console.print(f"  {escape(reason)}", highlight=False)
         for contact in loaded.db.contacts_for(lead_id):
             console.print(f"contact {contact.email} ({contact.kind}, score {contact.score})")
         preview = loaded.db.get_preview(lead_id)
@@ -298,7 +300,7 @@ def enrich(
                 try:
                     outcome = pipeline.enrich_lead(loaded, lead, session)
                 except StayLensError as exc:
-                    table.add_row(lead.lead_id, "-", "-", "-", f"[red]{exc}[/]")
+                    table.add_row(lead.lead_id, "-", "-", "-", f"[red]{escape(str(exc))}[/]")
                     continue
                 fresh = loaded.db.get_lead(lead.lead_id)
                 tier = fresh.score.tier if fresh and fresh.score else "-"
@@ -307,7 +309,7 @@ def enrich(
                     outcome.website or "-",
                     str(outcome.contacts),
                     tier,
-                    outcome.note[:70],
+                    escape(outcome.note[:70]),
                 )
 
         if no_browser:
@@ -344,7 +346,7 @@ def media(
             except QuotaExceededError:
                 raise
             except StayLensError as exc:
-                table.add_row(lead.lead_id, "-", "-", f"[red]{exc}[/]", "-")
+                table.add_row(lead.lead_id, "-", "-", f"[red]{escape(str(exc))}[/]", "-")
                 continue
             table.add_row(
                 lead.lead_id,
@@ -373,7 +375,7 @@ def publish(
             preview = loaded.db.get_preview(lead_id)
             console.print(f"[green]live[/] {lead_id} {preview.url if preview else ''}")
         for lead_id, reason in report.failed.items():
-            console.print(f"[red]failed[/] {lead_id}: {reason}", highlight=False)
+            console.print(f"[red]failed[/] {lead_id}: {escape(reason)}", highlight=False)
         if report.expired_removed:
             console.print(f"removed {report.expired_removed} expired previews")
         if no_deploy:
@@ -389,7 +391,7 @@ def outreach_draft(ctx: typer.Context, lead_ids: LeadArgs = None, limit: LimitOp
     with open_app(ctx) as loaded:
         selected = _leads(loaded, lead_ids, stages=("published",), min_tier=None, limit=limit)
         for lead_id, result in pipeline.draft(loaded, selected).items():
-            console.print(f"{lead_id}: {result}", highlight=False)
+            console.print(f"{lead_id}: {escape(result)}", highlight=False)
         console.print("Review with `report` or `outreach list`, then `outreach approve <id>`.")
 
 
@@ -409,7 +411,7 @@ def outreach_list(
                 message.channel,
                 message.to_address or "-",
                 message.status,
-                headline[:60],
+                escape(headline[:60]),
             )
         console.print(table)
 
@@ -520,9 +522,9 @@ def outreach_send(
         )
         console.print(f"provider [bold]{mailer.name}[/]: {len(report.sent)} sent")
         for message_id, reason in report.skipped.items():
-            console.print(f"  #{message_id} not sent: {reason}", highlight=False)
+            console.print(f"  #{message_id} not sent: {escape(reason)}", highlight=False)
         if report.stopped_reason:
-            console.print(f"stopped: {report.stopped_reason}", highlight=False)
+            console.print(f"stopped: {escape(report.stopped_reason)}", highlight=False)
 
 
 @outreach_app.command("assist")
@@ -642,9 +644,14 @@ def _print_tour(loaded: App, tour_id: str) -> None:
     if tour.repo:
         console.print(f"  https://github.com/{tour.repo}")
     if tour.error:
-        console.print(f"  [red]{tour.error}[/]", highlight=False)
-    for key, step in loaded.db.steps_for(tour.tour_id).items():
-        note = f" ({step.error})" if step.error else ""
+        console.print(f"  [red]{escape(tour.error)}[/]", highlight=False)
+    steps = loaded.db.steps_for(tour.tour_id)
+    for key in STEPS:
+        step = steps.get(key)
+        if step is None:
+            console.print(f"  {key:9} pending", highlight=False)
+            continue
+        note = f" ({escape(step.error)})" if step.error else ""
         console.print(f"  {key:9} {step.status} x{step.attempts}{note}", highlight=False)
 
 
@@ -887,11 +894,14 @@ def run(
                 try:
                     outcome = pipeline.enrich_lead(loaded, lead, session)
                     console.print(
-                        f"enrich {lead.lead_id}: {outcome.contacts} contacts {outcome.note}",
+                        f"enrich {lead.lead_id}: {outcome.contacts} contacts "
+                        f"{escape(outcome.note)}",
                         highlight=False,
                     )
                 except StayLensError as exc:
-                    console.print(f"enrich {lead.lead_id}: [red]{exc}[/]", highlight=False)
+                    console.print(
+                        f"enrich {lead.lead_id}: [red]{escape(str(exc))}[/]", highlight=False
+                    )
         ready = _leads(
             loaded,
             None,
@@ -910,13 +920,13 @@ def run(
             except QuotaExceededError:
                 raise
             except StayLensError as exc:
-                console.print(f"media {lead.lead_id}: [red]{exc}[/]", highlight=False)
+                console.print(f"media {lead.lead_id}: [red]{escape(str(exc))}[/]", highlight=False)
         published = pipeline.publish(loaded, built, deploy=deploy)
         for lead_id, reason in published.failed.items():
-            console.print(f"publish {lead_id}: [red]{reason}[/]", highlight=False)
+            console.print(f"publish {lead_id}: [red]{escape(reason)}[/]", highlight=False)
         drafted = pipeline.draft(
             loaded, [lead for lead in built if lead.lead_id in published.published]
         )
         for lead_id, result in drafted.items():
-            console.print(f"draft {lead_id}: {result}", highlight=False)
+            console.print(f"draft {lead_id}: {escape(result)}", highlight=False)
         console.print(f"Review everything in {write_report(loaded)}")

@@ -75,8 +75,9 @@ The Worker then runs in front of **every** sub-domain of the zone. Hosts that ar
 | Limit | Value | Effect |
 |---|---|---|
 | Static asset files per Worker version | 20,000 on the Free plan; `hosting.max_files` stops at 18,000 | A tour is about 15 files plus two per scene; a preview with its tour about 40 |
-| Size of one asset | 25 MiB | Teaser films are a few MiB; a larger file is refused when the site is staged |
-| Worker requests | 100,000 a day on the Free plan | Every file request runs the Worker. One tour view is roughly 20 to 40 requests, so about 3,000 views a day. Workers Paid ($5 a month) includes 10 million requests |
+| Size of one asset | 25 MiB | A 20 second teaser is about 10 MB (`video.teaser_crf`); a larger file is refused when the site is staged |
+| Worker requests | 100,000 a day on the Free plan, shared by every Worker in the account | Every file request runs the Worker. One tour view is roughly 20 to 40 requests, so about 3,000 views a day if the account serves nothing else. Workers Paid ($5 a month) includes 10 million requests |
+| Worker CPU | 10 ms per request on the Free plan | Seeking in a film makes the Worker read the whole file to cut the requested range out. If films stall under load, raise `video.teaser_crf` (smaller files) or move to Workers Paid |
 | Custom Domains | one per tour in `custom_domain` mode | No practical limit at this scale |
 
 ## Day-to-day commands
