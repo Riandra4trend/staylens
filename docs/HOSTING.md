@@ -9,6 +9,10 @@ One Cloudflare Worker with static assets serves everything:
 
 The Worker (`edge/src`) maps the `Host` header to a directory, sets cache and security headers, answers range requests for the films and returns 404 for anything else. It holds no secrets and no state.
 
+Every response carries `Cache-Control: no-transform`, so Cloudflare serves the files exactly as built. Zone features that rewrite HTML (the Web Analytics beacon, Rocket Loader, email obfuscation) therefore do not apply to tours and previews, and Web Analytics shows no visits for them. Request counts are under Workers & Pages > `<worker_name>` > Metrics.
+
+**Deploy from one workspace only.** Every deploy replaces the Worker's whole file set with `workspace/edge/sites`. A deploy from a second machine or a second workspace would take the tours and previews of the first one offline. Keep `workspace/` (at least `staylens.db` and `edge/`) backed up. Each tour's repository holds its order form (`tour.json`) and source images, the two inputs `tours order --config-file` takes.
+
 ## From order to live address
 
 `tours order` (or the form at `tours form`) stores the order and runs seven steps. Each step is idempotent and its state is kept in the registry, so a failed order resumes where it stopped: `python -m staylens tours provision <slug>`.
@@ -49,6 +53,8 @@ python -m staylens doctor
 | either, with `STAYLENS_CLOUDFLARE_API_TOKEN` set | that API token (template "Edit Cloudflare Workers" plus Zone > Zone > Read, limited to the zone's account). For machines without a browser |
 
 Before every deploy the sign-in is asked which account holds the zone of `hosting.base_domain`, and the Worker is deployed to that account. A sign-in that cannot see the zone is refused before anything is uploaded, so a wrong login never leaves a Worker behind in another account. `doctor` shows the zone and account a deploy would use; `hosting.account_id` optionally pins the account.
+
+The browser sign-in grants wrangler its standard set of permissions on that account (Workers, routes, D1, Pages and more). For a narrower grant use an API token limited to Workers and Zone Read.
 
 ## Mode 1: `custom_domain` (default)
 

@@ -31,10 +31,13 @@ const CSP_BASE = [
   "form-action 'self'",
 ];
 
+// no-transform: the files are served exactly as built. Without it Cloudflare rewrites HTML
+// on zones that have such features on (it injects the Web Analytics beacon, which the
+// Content-Security-Policy then blocks, and can obfuscate mailto links or defer scripts).
 const CACHE_CONTROL: Record<CachePolicy, string> = {
-  immutable: "public, max-age=31536000, immutable",
-  short: "public, max-age=60, must-revalidate",
-  default: "public, max-age=3600",
+  immutable: "public, max-age=31536000, immutable, no-transform",
+  short: "public, max-age=60, must-revalidate, no-transform",
+  default: "public, max-age=3600, no-transform",
 };
 
 export function contentSecurityPolicy(scope: Scope): string {

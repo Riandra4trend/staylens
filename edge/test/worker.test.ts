@@ -57,7 +57,9 @@ describe("serving", () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("<h1>tour</h1>");
     expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60, must-revalidate");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=60, must-revalidate, no-transform",
+    );
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
     expect(response.headers.get("X-Frame-Options")).toBeNull();
@@ -67,7 +69,9 @@ describe("serving", () => {
     const { call } = setup();
     const response = await call("https://demo-villa.example.com/assets/index-B3xK9aZq.js");
 
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=31536000, immutable, no-transform",
+    );
   });
 
   it("serves a preview noindex and frameable by its own origin only", async () => {
@@ -90,7 +94,9 @@ describe("serving", () => {
 
     expect(response.status).toBe(304);
     expect(response.headers.get("ETag")).toBe('"v1"');
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60, must-revalidate");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=60, must-revalidate, no-transform",
+    );
   });
 
   it("answers HEAD without a body", async () => {

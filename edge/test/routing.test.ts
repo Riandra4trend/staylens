@@ -267,12 +267,15 @@ describe("response headers", () => {
     expect(headers["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
   });
 
-  it("maps cache policies to Cache-Control", () => {
+  it("maps cache policies to Cache-Control and forbids rewriting by the edge", () => {
     expect(assetHeaders("tour", "immutable")["Cache-Control"]).toBe(
-      "public, max-age=31536000, immutable",
+      "public, max-age=31536000, immutable, no-transform",
     );
     expect(assetHeaders("tour", "short")["Cache-Control"]).toBe(
-      "public, max-age=60, must-revalidate",
+      "public, max-age=60, must-revalidate, no-transform",
+    );
+    expect(assetHeaders("preview", "default")["Cache-Control"]).toBe(
+      "public, max-age=3600, no-transform",
     );
   });
 });
