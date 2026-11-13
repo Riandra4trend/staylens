@@ -1,0 +1,23 @@
+// Sample configuration for `npm run build` (a bundling dry run) and `npm run dev`.
+// The real wrangler.jsonc is generated into <workspace>/edge/ by staylens.provision.edge.
+// No routes here: with routes, `wrangler dev` rewrites every request's host to the first
+// route, and the Worker could not be tried with different Host headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "staylens-edge-sample",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./sample/sites",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "BASE_DOMAIN": "example.com",
+    "PREVIEWS_HOST": "view.example.com",
+    "PASSTHROUGH": "false"
+  }
+}

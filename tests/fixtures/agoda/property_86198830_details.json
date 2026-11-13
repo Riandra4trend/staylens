@@ -1,0 +1,1356 @@
+{
+ "data": {
+  "propertyDetailsSearch": {
+   "propertyDetails": [
+    {
+     "propertyId": 86198830,
+     "contentDetail": {
+      "propertyId": 86198830,
+      "contentImages": {
+       "hotelImages": [
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "facility",
+         "group": "Facilities",
+         "id": 195893601,
+         "providerId": 332,
+         "typeId": 6,
+         "uploadedDate": "2026-04-16T19:43:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "room",
+         "group": "Room photos",
+         "id": 1273127392,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o="
+          }
+         ]
+        },
+        {
+         "caption": "Two Bed Ocean View Suite with Infinity Pool",
+         "groupEntityId": null,
+         "groupId": "room",
+         "group": "Room photos",
+         "id": 195883065,
+         "providerId": 332,
+         "typeId": 7,
+         "uploadedDate": "2026-04-16T17:57:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "room",
+         "group": "Room photos",
+         "id": 195892887,
+         "providerId": 332,
+         "typeId": 5,
+         "uploadedDate": "2026-04-16T19:38:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "room",
+         "group": "Room photos",
+         "id": 1273127422,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o="
+          }
+         ]
+        },
+        {
+         "caption": "One Bedroom Deluxe Villa with Private Pool",
+         "groupEntityId": null,
+         "groupId": "room",
+         "group": "Room photos",
+         "id": 195888416,
+         "providerId": 332,
+         "typeId": 7,
+         "uploadedDate": "2026-04-16T18:48:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "facility",
+         "group": "Facilities",
+         "id": 1273127411,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "facility",
+         "group": "Facilities",
+         "id": 1273127396,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "facility",
+         "group": "Facilities",
+         "id": 1273127391,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "dining",
+         "group": "Dining",
+         "id": 195892945,
+         "providerId": 332,
+         "typeId": 5,
+         "uploadedDate": "2026-04-16T19:38:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "Exterior view",
+         "groupEntityId": null,
+         "groupId": "property",
+         "group": "Property views",
+         "id": 1675982989,
+         "providerId": 28706,
+         "typeId": 5,
+         "uploadedDate": "2026-07-26T21:32:32.240+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "other",
+         "group": "Other",
+         "id": 1273127406,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "property",
+         "group": "Property views",
+         "id": 1273127395,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "other",
+         "group": "Other",
+         "id": 1273127403,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-02-16T20:27:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o="
+          }
+         ]
+        },
+        {
+         "caption": "Exterior view",
+         "groupEntityId": null,
+         "groupId": "property",
+         "group": "Property views",
+         "id": 1181078753,
+         "providerId": 3038,
+         "typeId": 6,
+         "uploadedDate": "2026-01-19T22:55:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o="
+          }
+         ]
+        },
+        {
+         "caption": "",
+         "groupEntityId": null,
+         "groupId": "dining",
+         "group": "Dining",
+         "id": 1238060946,
+         "providerId": 3038,
+         "typeId": 5,
+         "uploadedDate": "2026-01-19T22:55:00.000+07:00",
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o="
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o="
+          },
+          {
+           "key": "thumbnail",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o="
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max300/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o="
+          }
+         ]
+        },
+        {
+         "caption": "Jimbaran Beach - 3.41 km from property",
+         "groupEntityId": null,
+         "groupId": "nearby",
+         "group": "Nearby attraction",
+         "id": 0,
+         "providerId": 999979,
+         "typeId": 5,
+         "uploadedDate": null,
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=160x120"
+          }
+         ]
+        },
+        {
+         "caption": "Pandawa Beach - 3.95 km from property",
+         "groupEntityId": null,
+         "groupId": "nearby",
+         "group": "Nearby attraction",
+         "id": 0,
+         "providerId": 999979,
+         "typeId": 5,
+         "uploadedDate": null,
+         "highResolutionSizes": [
+          "main"
+         ],
+         "urls": [
+          {
+           "key": "main",
+           "value": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=1024x768"
+          },
+          {
+           "key": "gallery_preview",
+           "value": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=450x450"
+          },
+          {
+           "key": "thumbnail",
+           "value": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=80x60"
+          },
+          {
+           "key": "thumbnail-2x",
+           "value": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=160x120"
+          }
+         ]
+        }
+       ],
+       "videos": [],
+       "matterports": []
+      },
+      "contentReviewScore": {
+       "combinedReviewScore": {
+        "cumulative": {
+         "maxScore": 10,
+         "reviewCount": 168,
+         "score": 8.7
+        },
+        "cumulativeForHost": {
+         "reviewCount": 87,
+         "score": 8.6662
+        }
+       }
+      },
+      "contentSummary": {
+       "propertyId": 86198830,
+       "displayName": "Kono Villas & Resort",
+       "defaultName": "Kono Villas & Resort",
+       "localeName": "Kono Villas & Resort",
+       "isLuxuryHotel": false,
+       "accommodation": {
+        "accommodationType": 28,
+        "accommodationName": "Villa"
+       },
+       "propertyType": "NonHotel",
+       "address": {
+        "address1": "Jl. Goa Gong, Ungasan, Kec. Kuta Sel., Kabupaten Badung, Bali",
+        "address2": "Kono Villas & Resort",
+        "countryCode": "ID",
+        "area": {
+         "id": 31977,
+         "name": "Uluwatu"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "postalCode": "80361",
+        "stateInfo": {
+         "id": 3160
+        }
+       },
+       "awardsAndAccolades": {
+        "goldCircleAward": null,
+        "advanceGuaranteeProgram": {
+         "logo": "https://cdn6.agoda.net/images/MIN-11586/default/agoda_preferred_logo.png",
+         "description": "Agoda Preferred recommends trusted and verified properties that have a long-standing relationship with Agoda and meet certain criteria."
+        }
+       },
+       "remarks": null,
+       "hasHostExperience": true,
+       "geoInfo": {
+        "latitude": -8.8098345,
+        "longitude": 115.17709
+       },
+       "rating": 5.0,
+       "isGovernmentVerifiedStars": null,
+       "isInfantCotAvailable": true
+      },
+      "contentInformation": {
+       "usefulInfoGroups": [
+        {
+         "id": 1,
+         "name": "Check-in/Check-out",
+         "usefulInfo": [
+          {
+           "id": 8,
+           "name": "Check-in from",
+           "description": "15:00"
+          },
+          {
+           "id": 9,
+           "name": "Check-out until",
+           "description": "12:00"
+          },
+          {
+           "id": 38,
+           "name": "Reception open until",
+           "description": "23:00"
+          },
+          {
+           "id": 44,
+           "name": "Check-out from",
+           "description": "11:00"
+          },
+          {
+           "id": 45,
+           "name": "Check-in until",
+           "description": "21:00"
+          }
+         ]
+        },
+        {
+         "id": 2,
+         "name": "Getting around",
+         "usefulInfo": [
+          {
+           "id": 32,
+           "name": "Airport transfer fee",
+           "description": "350000 IDR"
+          }
+         ]
+        },
+        {
+         "id": 4,
+         "name": "The property",
+         "usefulInfo": [
+          {
+           "id": 28,
+           "name": "Number of rooms ",
+           "description": "1"
+          },
+          {
+           "id": 46,
+           "name": "License Id / Local Tax ID/ Entity Name",
+           "description": "2811240044194,55110"
+          }
+         ]
+        }
+       ],
+       "description": {
+        "short": "The car parking and the Wi-Fi are always free, so you can stay in touch and come and go as you please. Conveniently situated in the Uluwatu part of Bali, this property puts you close to attractions and interesting dining options. Rated with 5.0 stars, this high-quality property provides guests with access to massage and spa on-site."
+       }
+      },
+      "contentFeatures": {
+       "featureGroups": [
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "English",
+           "featureNameLocalizationList": null,
+           "id": 151,
+           "order": 1,
+           "symbol": "flag-gb",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Indonesian",
+           "featureNameLocalizationList": null,
+           "id": 169,
+           "order": 21,
+           "symbol": "flag-id",
+           "images": []
+          }
+         ],
+         "id": 12,
+         "name": "Languages spoken",
+         "order": 1,
+         "symbol": "global"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Free Wi-Fi in all rooms!",
+           "featureNameLocalizationList": null,
+           "id": 109,
+           "order": 38,
+           "symbol": "free-wifi-in-all-rooms",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Internet",
+           "featureNameLocalizationList": null,
+           "id": 90,
+           "order": 0,
+           "symbol": "internet",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Internet services",
+           "featureNameLocalizationList": null,
+           "id": 2578,
+           "order": 264,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Wi-Fi in public areas",
+           "featureNameLocalizationList": null,
+           "id": 79,
+           "order": 122,
+           "symbol": "wifi-in-public-areas",
+           "images": []
+          }
+         ],
+         "id": 41,
+         "name": "Internet access",
+         "order": 2,
+         "symbol": "wifi"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Garden",
+           "featureNameLocalizationList": null,
+           "id": 68,
+           "order": 103,
+           "symbol": "garden",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Massage",
+           "featureNameLocalizationList": null,
+           "id": 51,
+           "order": 93,
+           "symbol": "massage",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Private bath",
+           "featureNameLocalizationList": null,
+           "id": 2551,
+           "order": 121,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Public bath",
+           "featureNameLocalizationList": null,
+           "id": 2552,
+           "order": 122,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Spa",
+           "featureNameLocalizationList": null,
+           "id": 61,
+           "order": 92,
+           "symbol": "spa-sauna",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Spa/sauna",
+           "featureNameLocalizationList": null,
+           "id": 91,
+           "order": 0,
+           "symbol": "spa-sauna",
+           "images": []
+          }
+         ],
+         "id": 40,
+         "name": "Things to do, ways to relax",
+         "order": 4,
+         "symbol": "private-pool"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "A la carte breakfast",
+           "featureNameLocalizationList": null,
+           "id": 2413,
+           "order": 183,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Alcohol",
+           "featureNameLocalizationList": null,
+           "id": 2579,
+           "order": 265,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Alternative meal arrangement",
+           "featureNameLocalizationList": null,
+           "id": 2534,
+           "order": 250,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Bar",
+           "featureNameLocalizationList": null,
+           "id": 7,
+           "order": 139,
+           "symbol": "mini-bar",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Grocery delivery",
+           "featureNameLocalizationList": null,
+           "id": 244,
+           "order": 108,
+           "symbol": "grocery-deliveries",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Poolside bar",
+           "featureNameLocalizationList": null,
+           "id": 67,
+           "order": 138,
+           "symbol": "poolside-bar",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Room service",
+           "featureNameLocalizationList": null,
+           "id": 12,
+           "order": 125,
+           "symbol": "room-service",
+           "images": []
+          }
+         ],
+         "id": 44,
+         "name": "Dining, drinking, and snacking",
+         "order": 5,
+         "symbol": "restaurant"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Air conditioning in public area",
+           "featureNameLocalizationList": null,
+           "id": 2575,
+           "order": 261,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Concierge",
+           "featureNameLocalizationList": null,
+           "id": 23,
+           "order": 137,
+           "symbol": "concierge",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Daily housekeeping",
+           "featureNameLocalizationList": null,
+           "id": 240,
+           "order": 105,
+           "symbol": "daily-housekeeping",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Dry cleaning",
+           "featureNameLocalizationList": null,
+           "id": 118,
+           "order": 135,
+           "symbol": "dryer",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Food delivery",
+           "featureNameLocalizationList": null,
+           "id": 2374,
+           "order": 93,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Invoice provided",
+           "featureNameLocalizationList": null,
+           "id": 2574,
+           "order": 260,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Ironing service",
+           "featureNameLocalizationList": null,
+           "id": 2537,
+           "order": 253,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Laundry service",
+           "featureNameLocalizationList": null,
+           "id": 8,
+           "order": 134,
+           "symbol": "laundry-service",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Luggage storage",
+           "featureNameLocalizationList": null,
+           "id": 124,
+           "order": 121,
+           "symbol": "luggage-storage",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Safety deposit boxes",
+           "featureNameLocalizationList": null,
+           "id": 13,
+           "order": 142,
+           "symbol": "lockers",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Smoke-free property",
+           "featureNameLocalizationList": null,
+           "id": 364,
+           "order": 173,
+           "symbol": "non-smoking",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Smoking area",
+           "featureNameLocalizationList": null,
+           "id": 83,
+           "order": 150,
+           "symbol": "smoking-area",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Terrace",
+           "featureNameLocalizationList": null,
+           "id": 2572,
+           "order": 258,
+           "symbol": "confirmation-instant",
+           "images": []
+          }
+         ],
+         "id": 38,
+         "name": "Services and conveniences",
+         "order": 6,
+         "symbol": "room-service"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Babysitting service",
+           "featureNameLocalizationList": null,
+           "id": 19,
+           "order": 127,
+           "symbol": "babysitting",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Family/child friendly",
+           "featureNameLocalizationList": null,
+           "id": 89,
+           "order": 0,
+           "symbol": "family-room",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Kids meal",
+           "featureNameLocalizationList": null,
+           "id": 2529,
+           "order": 10,
+           "symbol": "confirmation-instant",
+           "images": []
+          }
+         ],
+         "id": 43,
+         "name": "For the kids",
+         "order": 7,
+         "symbol": "children-playground"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "CCTV in common areas",
+           "featureNameLocalizationList": null,
+           "id": 2540,
+           "order": 256,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "CCTV outside property",
+           "featureNameLocalizationList": null,
+           "id": 2539,
+           "order": 255,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Check-in/out [express]",
+           "featureNameLocalizationList": null,
+           "id": 119,
+           "order": 120,
+           "symbol": "express-check-in-check-out",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Check-in/out [private]",
+           "featureNameLocalizationList": null,
+           "id": 251,
+           "order": 113,
+           "symbol": "express-check-in-check-out",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Entire home",
+           "featureNameLocalizationList": null,
+           "id": 2742,
+           "order": 312,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Exterior corridor",
+           "featureNameLocalizationList": null,
+           "id": 2372,
+           "order": 92,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Fire extinguisher",
+           "featureNameLocalizationList": null,
+           "id": 2573,
+           "order": 259,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Non-smoking rooms",
+           "featureNameLocalizationList": null,
+           "id": 2577,
+           "order": 263,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Safety/security feature",
+           "featureNameLocalizationList": null,
+           "id": 2530,
+           "order": 246,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Security [24-hour]",
+           "featureNameLocalizationList": null,
+           "id": 235,
+           "order": 100,
+           "symbol": "24hour-security",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Smoke alarms",
+           "featureNameLocalizationList": null,
+           "id": 2541,
+           "order": 257,
+           "symbol": "confirmation-instant",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Soundproof rooms",
+           "featureNameLocalizationList": null,
+           "id": 2536,
+           "order": 252,
+           "symbol": "confirmation-instant",
+           "images": []
+          }
+         ],
+         "id": 37,
+         "name": "Access",
+         "order": 8,
+         "symbol": "number-of-rooms"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Car park [free of charge]",
+           "featureNameLocalizationList": null,
+           "id": 357,
+           "order": 166,
+           "symbol": "car-park-free-charge",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Rental car ",
+           "featureNameLocalizationList": null,
+           "id": 123,
+           "order": 130,
+           "symbol": "car-hire",
+           "images": []
+          },
+          {
+           "available": true,
+           "featureName": "Taxi service",
+           "featureNameLocalizationList": null,
+           "id": 252,
+           "order": 114,
+           "symbol": "taxi-service",
+           "images": []
+          }
+         ],
+         "id": 39,
+         "name": "Getting around",
+         "order": 9,
+         "symbol": "car-hire"
+        },
+        {
+         "features": [
+          {
+           "available": true,
+           "featureName": "Air conditioning",
+           "featureNameLocalizationList": null,
+           "id": 25,
+           "order": 114,
+           "symbol": "air-conditioning",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Balcony/terrace",
+           "featureNameLocalizationList": null,
+           "id": 43,
+           "order": 119,
+           "symbol": "balcony-terrace",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Bathrobes",
+           "featureNameLocalizationList": null,
+           "id": 26,
+           "order": 160,
+           "symbol": "bathrobes",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Desk",
+           "featureNameLocalizationList": null,
+           "id": 29,
+           "order": 12,
+           "symbol": "desk",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Fire extinguisher",
+           "featureNameLocalizationList": null,
+           "id": 280,
+           "order": 165,
+           "symbol": "fire-extinguisher",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Hair dryer",
+           "featureNameLocalizationList": null,
+           "id": 30,
+           "order": 147,
+           "symbol": "hair-dryer ",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "In-room safe box",
+           "featureNameLocalizationList": null,
+           "id": 34,
+           "order": 139,
+           "symbol": "in-room-safe",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Non-smoking",
+           "featureNameLocalizationList": null,
+           "id": 15,
+           "order": 113,
+           "symbol": "non-smoking-room",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Private bathroom",
+           "featureNameLocalizationList": null,
+           "id": 338,
+           "order": 338,
+           "symbol": "Bathroom",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Shower",
+           "featureNameLocalizationList": null,
+           "id": 38,
+           "order": 144,
+           "symbol": "shower",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Smoke detector",
+           "featureNameLocalizationList": null,
+           "id": 277,
+           "order": 97,
+           "symbol": "smoke-detector",
+           "images": null
+          },
+          {
+           "available": true,
+           "featureName": "Toiletries",
+           "featureNameLocalizationList": null,
+           "id": 141,
+           "order": 142,
+           "symbol": "toiletries",
+           "images": null
+          }
+         ],
+         "id": 66094,
+         "name": "Available in all rooms",
+         "order": 22,
+         "symbol": "room-promotion"
+        }
+       ]
+      },
+      "hostProfile": {
+       "displayName": "Kono Villas",
+       "picture": null,
+       "averageReviewScore": 8.130232558139534,
+       "totalReviews": 43,
+       "hostLevel": 0,
+       "responseRate": 0.0,
+       "responseTimeSeconds": null,
+       "properties": [
+        {
+         "id": 86198830,
+         "bookings": 170,
+         "reviewAvg": 8.130232558139534,
+         "reviewCount": 43
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

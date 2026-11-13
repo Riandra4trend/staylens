@@ -1,0 +1,60 @@
+{
+ "operationName": "areaSearch",
+ "variables": {
+  "AreaSearchRequest": {
+   "cityId": 0,
+   "areaId": 27988,
+   "searchRequest": {
+    "searchCriteria": {
+     "isAllowBookOnRequest": true,
+     "bookingDate": "2026-11-13T18:29:24.178Z",
+     "checkInDate": "2026-12-14T00:00:00.000Z",
+     "localCheckInDate": "2026-12-14",
+     "los": 2,
+     "rooms": 1,
+     "adults": 2,
+     "children": 0,
+     "childAges": [],
+     "ratePlans": [],
+     "isUserLoggedIn": false,
+     "currency": "USD",
+     "travellerType": "Couple",
+     "isAPSPeek": false,
+     "enableOpaqueChannel": false,
+     "isEnabledPartnerChannelSelection": null,
+     "sorting": {
+      "sortField": "Ranking",
+      "sortOrder": "Desc"
+     },
+     "requiredBasis": "PRPN",
+     "requiredPrice": "Exclusive",
+     "suggestionLimit": 0,
+     "synchronous": false,
+     "supplierPullMetadataRequest": null,
+     "isRoomSuggestionRequested": false,
+     "isAPORequest": false,
+     "hasAPOFilter": false
+    },
+    "filterRequest": {
+     "idsFilters": [
+      {
+       "filterKey": "AccommodationType",
+       "ids": [
+        28,
+        122,
+        30
+       ]
+      }
+     ],
+     "rangeFilters": [],
+     "textFilters": []
+    },
+    "page": {
+     "pageSize": 45,
+     "pageNumber": 3,
+     "pageToken": null
+    }
+   }
+  }
+ }
+}

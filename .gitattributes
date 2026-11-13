@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Recorded captures are test inputs: keep them byte for byte.
+tests/fixtures/** -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.mp4 binary
+*.woff2 binary

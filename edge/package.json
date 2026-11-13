@@ -1,0 +1,19 @@
+{
+  "name": "staylens-edge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker that serves StayLens virtual tours and preview pages from static assets",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev --config wrangler.sample.jsonc",
+    "build": "wrangler deploy --dry-run --outdir dist --config wrangler.sample.jsonc"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261113.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.162.0"
+  }
+}

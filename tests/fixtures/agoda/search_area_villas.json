@@ -1,0 +1,888 @@
+{
+ "data": {
+  "areaSearch": {
+   "featuredPulseProperties": [],
+   "searchResult": {
+    "searchInfo": {
+     "hasSecretDeal": true,
+     "isComplete": true,
+     "totalFilteredHotels": 2697,
+     "hasEscapesPackage": false,
+     "searchStatus": {
+      "searchCriteria": {
+       "checkIn": "2026-12-14T00:00:00.000+07:00"
+      },
+      "searchStatus": "Normal"
+     },
+     "objectInfo": {
+      "objectName": "Seminyak",
+      "cityName": "Bali",
+      "cityEnglishName": "Bali",
+      "countryId": 192,
+      "countryEnglishName": "Indonesia",
+      "mapLatitude": -8.671634,
+      "mapLongitude": 115.165786,
+      "mapZoomLevel": 14,
+      "wlPreferredCityName": null,
+      "wlPreferredCountryName": null,
+      "cityId": 17193
+     }
+    }
+   },
+   "properties": [
+    {
+     "propertyId": 161870,
+     "propertyResultType": "NormalProperty",
+     "content": {
+      "informationSummary": {
+       "hotelCharacter": {
+        "hotelTag": {
+         "name": "\"Remarkable Service\"",
+         "symbol": "fill/symbol/bubbles"
+        },
+        "hotelView": null
+       },
+       "propertyLinks": {
+        "propertyPage": "/sunset-mansion-hotel-seminyak/hotel/bali-id.html"
+       },
+       "atmospheres": [
+        {
+         "id": 1,
+         "name": "shopping"
+        },
+        {
+         "id": 6,
+         "name": "restaurants"
+        },
+        {
+         "id": 9,
+         "name": "beaches"
+        },
+        {
+         "id": 10,
+         "name": "relaxing massages and spas"
+        }
+       ],
+       "isSustainableTravel": false,
+       "localeName": "Swiss-Belcourt Sunset",
+       "defaultName": "Swiss-Belcourt Sunset",
+       "displayName": "Swiss-Belcourt Sunset",
+       "accommodationType": 122,
+       "accommodation": {
+        "accommodationName": "Resort villa"
+       },
+       "awardYear": null,
+       "hasHostExperience": false,
+       "nhaSummary": {
+        "hostPropertyCount": 0
+       },
+       "address": {
+        "countryCode": "ID",
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "area": {
+         "id": 27988,
+         "name": "Seminyak"
+        }
+       },
+       "propertyType": "Hotel",
+       "rating": 4.0,
+       "isGovernmentVerifiedStars": null,
+       "agodaGuaranteeProgram": false,
+       "remarks": null,
+       "spokenLanguages": [
+        {
+         "id": 1
+        },
+        {
+         "id": 26
+        }
+       ],
+       "geoInfo": {
+        "latitude": -8.68315887451172,
+        "longitude": 115.170471191406
+       }
+      },
+      "nonHotelAccommodation": {
+       "masterRooms": [],
+       "hostLevel": null,
+       "supportedLongStay": null
+      },
+      "images": {
+       "hotelImages": [
+        {
+         "id": 180294667,
+         "caption": "Exterior view",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/8eb3023900ec74337d29b7aef56440e3.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1569417402,
+         "caption": "",
+         "providerId": 28220,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/41564154/1284692464/9de1819a78132640dce56c68377fe157.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 600970459,
+         "caption": "",
+         "providerId": 28220,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/161870/760404769/5ff1d322f710c9f58298a6307f909725.jpeg"
+          }
+         ]
+        },
+        {
+         "id": 180294672,
+         "caption": "Swimming pool [outdoor]",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/9b9426d4a8cd3ef83f77f777e40754fa.jpg?ce=2"
+          }
+         ]
+        },
+        {
+         "id": 1221548910,
+         "caption": "",
+         "providerId": 28300,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/161870/0/dbb334d882f8c077f53121622d235a88.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 180294668,
+         "caption": "Swimming pool [outdoor]",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/6e740f51849b38cef551e6ee6e6ea79c.jpg?ce=2"
+          }
+         ]
+        },
+        {
+         "id": 180294681,
+         "caption": "Restaurant",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/a0b316bb0bab0af2824cd54b4e445c4a.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 180294665,
+         "caption": "Lobby",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/94f91b1c0c716365aa38df61268d4579.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1249715657,
+         "caption": "",
+         "providerId": 28300,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/77028750/0/876f718eeb43fc0afeca2c37bbefd5bb.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 180294687,
+         "caption": "Restaurant",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/161870/0/d24b16e6572af564c3090ea313c07670.jpg?ce=2"
+          }
+         ]
+        }
+       ]
+      },
+      "reviews": {
+       "cumulative": {
+        "reviewCount": 231,
+        "score": 8.4
+       },
+       "cumulativeForHost": null
+      }
+     },
+     "soldOut": null,
+     "pricing": {
+      "isAvailable": true,
+      "isReady": true,
+      "suggestPriceType": {
+       "suggestPrice": "Exclusive",
+       "applyType": "PRPN"
+      },
+      "offers": [
+       {
+        "bundleType": "NormalOffer",
+        "roomOffers": [
+         {
+          "room": {
+           "availableRooms": 1,
+           "pricing": [
+            {
+             "currency": "USD",
+             "price": {
+              "perNight": {
+               "exclusive": {
+                "display": 15.89,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "originalPrice": 16.78
+               },
+               "inclusive": {
+                "display": 19.22,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "originalPrice": 20.11
+               }
+              },
+              "perBook": {
+               "exclusive": {
+                "display": 31.77,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 1.77,
+                "originalPrice": 33.54,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 31.77,
+                  "allInclusive": 38.44
+                 },
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 38.44,
+                "crossedOutPrice": 71.48,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 1.77,
+                "originalPrice": 40.21,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 31.77,
+                  "allInclusive": 38.44
+                 },
+                 "offers": []
+                }
+               }
+              },
+              "perRoomPerNight": {
+               "exclusive": {
+                "display": 15.89,
+                "crossedOutPrice": 29.79,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.89,
+                "originalPrice": 16.78,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 31.77,
+                  "allInclusive": 38.44
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 19.22,
+                "crossedOutPrice": 35.74,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.89,
+                "originalPrice": 20.11,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 31.77,
+                  "allInclusive": 38.44
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               }
+              },
+              "totalDiscount": 47,
+              "priceAfterAppliedAgodaCash": null
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "propertyId": 548469,
+     "propertyResultType": "NormalProperty",
+     "content": {
+      "informationSummary": {
+       "hotelCharacter": null,
+       "propertyLinks": {
+        "propertyPage": "/bracha-villas/hotel/bali-id.html"
+       },
+       "atmospheres": [
+        {
+         "id": 1,
+         "name": "shopping"
+        },
+        {
+         "id": 6,
+         "name": "restaurants"
+        },
+        {
+         "id": 9,
+         "name": "beaches"
+        },
+        {
+         "id": 10,
+         "name": "relaxing massages and spas"
+        }
+       ],
+       "isSustainableTravel": false,
+       "localeName": "Bracha Villas",
+       "defaultName": "Bracha Villas",
+       "displayName": "Bracha Villas",
+       "accommodationType": 37,
+       "accommodation": {
+        "accommodationName": "Resort"
+       },
+       "awardYear": "2025",
+       "hasHostExperience": false,
+       "nhaSummary": {
+        "hostPropertyCount": 0
+       },
+       "address": {
+        "countryCode": "ID",
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "area": {
+         "id": 27988,
+         "name": "Seminyak"
+        }
+       },
+       "propertyType": "Hotel",
+       "rating": 4.0,
+       "isGovernmentVerifiedStars": null,
+       "agodaGuaranteeProgram": false,
+       "remarks": null,
+       "spokenLanguages": [
+        {
+         "id": 1
+        },
+        {
+         "id": 26
+        }
+       ],
+       "geoInfo": {
+        "latitude": -8.68153,
+        "longitude": 115.1624
+       }
+      },
+      "nonHotelAccommodation": {
+       "masterRooms": [],
+       "hostLevel": null,
+       "supportedLongStay": null
+      },
+      "images": {
+       "hotelImages": [
+        {
+         "id": 140192329,
+         "caption": "View",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/548469/0/34ef2727e9f765e1c0ccfaa9924ede30.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1038036308,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/539458006.jpg?k=d73ab04013b415d4a94e4464bf717670a3e1d1769ab073612f28f9a6756f9b17&o="
+          }
+         ]
+        },
+        {
+         "id": 877689489,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/539461212.jpg?k=89af250e2b9e72c226f451b1cbe3678056e5e8ec254183451332f3fa317853cc&o="
+          }
+         ]
+        },
+        {
+         "id": 923484066,
+         "caption": "",
+         "providerId": 28093,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/548469/0/259522024965f019452235ca809e39e6.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 705066831,
+         "caption": "",
+         "providerId": 28093,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/548469/0/6a6bb36aa9226b4b87b25613f9178aed.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 161700058,
+         "caption": "Swimming pool",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/548469/0/a850b9551e0d34236d9fb9b585b19a7e.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 877687811,
+         "caption": "Facilities",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/539460882.jpg?k=3893e940e758bf6d52765b43651f8af53d7596582a848de23a1db6adbe8f5356&o="
+          }
+         ]
+        },
+        {
+         "id": 877687747,
+         "caption": "Shower",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/27236744.jpg?k=22c3731e6a2ca1586bb7e8f64960c6bc8eb768e91d01140ec11e54609e0f6cbe&o="
+          }
+         ]
+        },
+        {
+         "id": 140187571,
+         "caption": "Garden",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/548469/0/6c7bb237eba7413fa258ecac54160432.jpeg?ce=3"
+          }
+         ]
+        },
+        {
+         "id": 705066865,
+         "caption": "",
+         "providerId": 28093,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/548469/0/bd94379fef31e73f85778ddb34c08d6b.jpeg?ce=3"
+          }
+         ]
+        }
+       ]
+      },
+      "reviews": {
+       "cumulative": {
+        "reviewCount": 1493,
+        "score": 8.7
+       },
+       "cumulativeForHost": null
+      }
+     },
+     "soldOut": null,
+     "pricing": {
+      "isAvailable": true,
+      "isReady": true,
+      "suggestPriceType": {
+       "suggestPrice": "Exclusive",
+       "applyType": "PRPN"
+      },
+      "offers": [
+       {
+        "bundleType": "NormalOffer",
+        "roomOffers": [
+         {
+          "room": {
+           "availableRooms": 1,
+           "pricing": [
+            {
+             "currency": "USD",
+             "price": {
+              "perNight": {
+               "exclusive": {
+                "display": 68.06,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "originalPrice": 68.06
+               },
+               "inclusive": {
+                "display": 82.35,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "originalPrice": 82.35
+               }
+              },
+              "perBook": {
+               "exclusive": {
+                "display": 136.11,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.0,
+                "originalPrice": 136.11,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 136.11,
+                  "allInclusive": 164.7
+                 },
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 164.7,
+                "crossedOutPrice": 428.34,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.0,
+                "originalPrice": 164.7,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 136.11,
+                  "allInclusive": 164.7
+                 },
+                 "offers": []
+                }
+               }
+              },
+              "perRoomPerNight": {
+               "exclusive": {
+                "display": 68.06,
+                "crossedOutPrice": 178.48,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.0,
+                "originalPrice": 68.06,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 136.11,
+                  "allInclusive": 164.7
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 82.35,
+                "crossedOutPrice": 214.17,
+                "cashbackPrice": null,
+                "displayAfterCashback": null,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 0.0,
+                "originalPrice": 82.35,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 136.11,
+                  "allInclusive": 164.7
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               }
+              },
+              "totalDiscount": 62,
+              "priceAfterAppliedAgodaCash": null
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "searchEnrichment": {
+    "pageToken": null
+   },
+   "aggregation": {
+    "matrixGroupResults": [
+     {
+      "matrixGroup": "AccommodationType",
+      "matrixItemResults": [
+       {
+        "id": 34,
+        "name": "Hotel",
+        "count": 1061,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 29,
+        "name": "Apartment/Flat",
+        "count": 160,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 37,
+        "name": "Resort",
+        "count": 94,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 120,
+        "name": "Serviced apartment",
+        "count": 31,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 32,
+        "name": "Guesthouse/bed and breakfast",
+        "count": 117,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 28,
+        "name": "Villa",
+        "count": 2336,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 131,
+        "name": "Entire House",
+        "count": 321,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 122,
+        "name": "Resort villa",
+        "count": 310,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 33,
+        "name": "Hostel",
+        "count": 8,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 103,
+        "name": "Entire bungalow",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 30,
+        "name": "Villa",
+        "count": 51,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 105,
+        "name": "Capsule hotel",
+        "count": 2,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 110,
+        "name": "Holiday park/caravan park",
+        "count": 7,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 111,
+        "name": "Inn",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 108,
+        "name": "Homestay",
+        "count": 25,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 112,
+        "name": "Lodge",
+        "count": 1,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 107,
+        "name": "Country house",
+        "count": 1,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 89,
+        "name": "Family/child friendly",
+        "count": 1005,
+        "filterKey": "HotelFacilities",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 141,
+        "name": "Guest House",
+        "count": 20,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 136,
+        "name": "Cabin",
+        "count": 4,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 135,
+        "name": "Bed & Breakfast",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 145,
+        "name": "Loft",
+        "count": 2,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

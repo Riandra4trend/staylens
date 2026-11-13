@@ -1,0 +1,214 @@
+# StayLens
+
+**Finds luxury villas and apartments, turns their listing photos into a look-around film and a walkable virtual tour, and helps you offer both to the owner.** When an owner buys a tour, one form puts it online at its own sub-domain with a private repository behind it.
+
+![Python](https://img.shields.io/badge/python-3.12--3.14-3776AB)
+![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D6)
+![mypy](https://img.shields.io/badge/mypy-strict-2A6DB2)
+![ruff](https://img.shields.io/badge/lint-ruff-D7FF64)
+
+Everything runs on your own machine: scraping through your installed Chrome, rendering with FFmpeg, and the editorial calls through the Claude Code CLI you are already signed in to (or no model at all). Only the finished previews and tours are published, to a Cloudflare Worker on your domain.
+
+## What you sell
+
+| Product | What the owner gets | Default price |
+|---|---|---|
+| **Overview film** | A 30 to 45 second film in landscape and portrait. Each shot is a virtual camera that turns, tilts or pushes in *inside* a photo with true perspective, so it feels like standing in the room and looking around | $200 |
+| **Virtual tour** | A walk-through at `https://<name>.<your domain>`: guests move from room to room, look around, read info markers and book from inside the tour. Works from ordinary photos and from real 360 panoramas | $300 |
+
+Prices, names and descriptions are settings (`offers`).
+
+## How it works
+
+```mermaid
+flowchart LR
+  d["discover<br/>Agoda · Booking · Airbnb<br/>Google Maps"] --> e["enrich<br/>own website<br/>contact address"]
+  e --> m["media<br/>teaser film<br/>preview tour"]
+  m --> p["publish<br/>private preview page"]
+  p --> o["outreach draft<br/>compliance decision"]
+  o --> r{{"you review"}}
+  r --> s["send email<br/>or hand-send"]
+  s --> b(["owner buys"])
+  b --> t["tours order<br/>repository + live site"]
+```
+
+| Step | Command | What happens |
+|---|---|---|
+| Discover | `discover agoda -l "Seminyak, Bali" -t villa` | Listings with name, type, place, price, rating and photos become leads, scored A to D |
+| Enrich | `enrich` | Reads the detail page, finds the property's **own** website (through Google Maps when the source is an OTA) and the business address published there |
+| Media | `media` | Downloads the photos, plans a storyboard, renders the watermarked teaser in 16:9 and 9:16, builds a short preview tour |
+| Publish | `publish` | Puts a private page online at `view.<domain>/<token>/`: film, tour, the two offers. Unguessable address, `noindex`, expires after 21 days |
+| Draft | `outreach draft` | Writes one message per property with the preview link. Chooses email only where the market's rules allow it; otherwise a short text for the contact form or listing inbox |
+| Review | `report`, `outreach approve 12` | You read every message. Nothing is sent without approval |
+| Send | `outreach send`, `outreach assist` | Emails go out within daily caps and the recipient's business hours. Contact forms and listing inboxes are opened for you with the text on the clipboard; you press send |
+| Deliver | `tours order --lead agoda:281425 --slug villa-kayu-raja` | Creates the private repository, builds the tour, deploys it and checks that `https://villa-kayu-raja.<domain>/` answers |
+
+`run` chains discover to draft for one location and stops before anything is sent.
+
+## Install
+
+Windows 11 x64 is the tested platform.
+
+1. **Python 3.12 to 3.14** from python.org and [uv](https://docs.astral.sh/uv/). Create the environment from the python.org interpreter (Smart App Control blocks uv-managed Python launchers):
+
+   ```powershell
+   uv venv --python "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" .venv
+   uv sync
+   ```
+
+2. **FFmpeg 7 or newer**: `winget install Gyan.FFmpeg.Essentials`
+3. **Google Chrome** (the scrapers drive the installed browser; nothing is downloaded)
+4. **Node.js 22.12 or newer** (builds the tour viewer and deploys the Worker)
+5. **GitHub CLI** signed in to your personal account: `gh auth login`
+6. **Claude Code** signed in (optional): `claude login`. Without it the deterministic templates are used
+
+Then:
+
+```powershell
+$py = ".venv\Scripts\python.exe"
+& $py -m staylens init          # writes staylens.yaml; fill in sender and hosting
+& $py -m staylens edge login    # Cloudflare account that owns your domain
+& $py -m staylens doctor        # checks every tool, sign-in and setting
+```
+
+Always start it as `python -m staylens` (console-script `.exe` shims are blocked by Smart App Control).
+
+## Quick start
+
+```powershell
+# 1. Find leads
+& $py -m staylens discover agoda -l "Seminyak, Bali" -t villa -n 40
+& $py -m staylens discover maps --region uae -k "luxury villa rental" -n 30
+& $py -m staylens leads list --tier B
+
+# 2. Complete them and build the pitch
+& $py -m staylens enrich -n 10
+& $py -m staylens media -n 3
+& $py -m staylens publish
+& $py -m staylens outreach draft
+
+# 3. Review, then send
+& $py -m staylens report                    # workspace\reports\review.html
+& $py -m staylens outreach approve 1 2
+& $py -m staylens outreach send
+& $py -m staylens outreach assist           # contact forms and listing inboxes, by hand
+
+# 4. An owner bought the tour
+& $py -m staylens tours order --lead agoda:281425 --slug villa-kayu-raja `
+    --owner-name "Made" --owner-email made@villakayuraja.example
+& $py -m staylens tours form                # or fill in the form at http://127.0.0.1:8765
+```
+
+Region presets for `--region`: `uae`, `saudi` (alias `arab`), `gulf`, `uk`, `us`, `europe`. Each is a list of destinations in `src/staylens/regions.py`; `-l` takes any place.
+
+## Sources
+
+| Source | Reads | Gives |
+|---|---|---|
+| `agoda` | The search and property APIs the pages request | Villas by area with price, stars, guest score, coordinates; 100+ gallery photos, description, amenities |
+| `booking` | The JSON state embedded in search and property pages | The same, with captioned photos |
+| `airbnb` | The embedded search and listing state | Listings, the host's photo tour with room names, amenities, host first name |
+| `maps` | Google Maps search results and place panels | Businesses with their **website and phone**, the entry point for regions without OTA coverage. Also used to find the website of an OTA listing |
+
+Listings on OTAs never show an owner's email. `enrich` finds the property's own site and reads its contact, legal-notice and about pages; where there is none, the lead gets a message for the listing's inbox instead.
+
+The adapters behave like a visitor: public pages, your own browser, one page at a time at a human pace. They do not sign in, solve captchas or disguise the browser, and they stop when a site answers with a bot wall. An optional [SkyScraper](https://github.com/maulanasdqn/skyscraper) deployment can render property websites that refuse plain requests (`fetch.skyscraper`).
+
+## The model's part
+
+| Task | With Claude Code | Without |
+|---|---|---|
+| Storyboard | Looks at a contact sheet of the photos, orders them as a walk, drops duplicates and unusable pictures, writes labels and captions | Room-priority order from captions, neutral labels |
+| Email opening | Subject and two sentences grounded in the listing's facts | Fixed wording |
+
+The CLI runs as `claude -p --json-schema` with your subscription login. API-key variables are removed from its environment, so a run never becomes pay-as-you-go by accident. Every answer is validated (no invented prices, awards or superlatives; no fake "Re:" subjects) and cached; `reasoning.max_calls_per_run` caps a run; when a usage limit is hit the run stops and continues from the cache next time. Scoring, prices, the opt-out footer and all compliance decisions are code, never the model.
+
+## Outreach rules
+
+- A person approves every message. One message per property, never a second one to an address that was already written to
+- Each email carries your name, company, postal address and how to opt out; sending is refused while any of these is missing from `sender`
+- Countries where cold B2B email needs prior consent are not emailed; the lead gets a contact-form message that you send by hand. `outreach consent <lead> granted` records an opt-in
+- `outreach optout <address>` suppresses an address for good and takes its preview page down
+- Default caps: 20 emails per 24 hours, one per recipient domain per day, the recipient's local business hours only
+
+Details, the market table and how to record your own legal assessment: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+
+## Hosting and rollout
+
+One Cloudflare Worker with static assets serves every preview and tour. A purchased tour goes through seven resumable steps (`validate`, `media`, `build`, `repo`, `deploy`, `verify`, `notify`) and ends with:
+
+- `https://<slug>.<base_domain>/`, live and verified
+- the private repository `<you>/staylens-tour-<slug>` holding the order form and the source images, enough to rebuild the site
+
+Two hostname modes: `custom_domain` attaches each tour host separately and leaves the rest of your zone alone; `wildcard` routes `*.<base_domain>` to the Worker so going live changes nothing at Cloudflare. StayLens keeps its own Cloudflare sign-in per domain and deploys only to the account that owns the zone. Setup, limits and rollback: [docs/HOSTING.md](docs/HOSTING.md).
+
+Try it with the bundled sample (six CC0 panoramas from Poly Haven):
+
+```powershell
+& $py -m staylens tours order --config-file examples\demo-villa.yaml
+```
+
+## Configuration
+
+`staylens.yaml` (git-ignored) holds the settings; [staylens.example.yaml](staylens.example.yaml) lists the ones you are likely to change and `src/staylens/config.py` all of them. `--set key.path=value` overrides any setting for one command. Secrets never go into the file: each provider names an environment variable, which a git-ignored `.env` next to the config can supply ([.env.example](.env.example)).
+
+| Section | Controls |
+|---|---|
+| `sender` | Who the outreach comes from. Required before anything is drafted or sent |
+| `offers` | Names, descriptions and prices of the two products |
+| `outreach` | Approval, caps, send window, preview lifetime, market overrides |
+| `mail` | `log` (writes `.eml` files, sends nothing; the default), `resend`, `cloudflare` or `smtp` |
+| `hosting` | Base domain, previews label, hostname mode, Cloudflare sign-in |
+| `github` | Owner and name prefix of the tour repositories |
+| `reasoning` | Backend, model, vision, budgets |
+| `video`, `tour` | Aspect ratios, shot counts, watermark, music, image sizes |
+| `fetch` | Pacing, robots.txt, browser channel, SkyScraper |
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `init`, `doctor [--probe]` | Write the config; check tools, sign-ins and settings |
+| `discover SOURCE` | Find leads (`-l` location or `-r` region, `-t` type, `-k` keywords, `-n` limit, `--min-price`, `--min-stars`) |
+| `leads list`, `leads show ID` | Leads best first; everything known about one |
+| `enrich`, `media`, `publish` | The three steps between a lead and a pitch; each takes lead ids or picks the best ready ones |
+| `outreach draft / list / show / edit / approve / reject` | Write and review messages |
+| `outreach send`, `outreach assist` | Send approved emails; hand-send the other channels |
+| `outreach consent / optout / mark` | Record an opt-in, an opt-out, a reply or a sale |
+| `suppress add / remove / list` | The do-not-contact list |
+| `tours order / form / provision / status / list / remove` | Sell, deliver and manage tours |
+| `edge login / deploy / status` | The Cloudflare Worker |
+| `report` | `workspace\reports\review.html`: leads, films, drafts and the commands to act on them |
+| `run SOURCE -l PLACE` | Discover to draft in one go |
+
+## Development
+
+```powershell
+& $py -m pytest                 # 1,700+ tests, no network; includes small real renders
+& $py -m ruff check src tests
+& $py -m mypy
+npm test --prefix viewer        # tour viewer
+npm test --prefix edge          # Worker
+```
+
+```text
+src/staylens/
+├── sources/ enrich/ scoring.py     leads
+├── video/ tour/ previews.py        the two products and the pitch page
+├── outreach/                       compliance, composition, sending
+├── provision/                      repository, deploy, step runner
+├── reasoning/ fetch/ storage/      model calls, fetching, registry
+└── cli.py pipeline.py orderform.py report.py doctor.py
+viewer/                             tour viewer (TypeScript, Photo Sphere Viewer)
+edge/                               Cloudflare Worker
+docs/                               ARCHITECTURE, HOSTING, COMPLIANCE
+```
+
+Design and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Responsible use
+
+- **Site terms.** OTAs and Google Maps restrict automated access in their terms. The adapters keep to public pages at a visitor's pace, but whether to use a source is your decision and your account's risk
+- **Photos.** Listing photos belong to the owner or their photographer. Previews show them only to that owner, on an unlisted page that expires and is removed on request. Use only material the owner supplies or approves in a delivered film or tour
+- **Email.** You are the sender. Keep volumes small, send from a domain with SPF, DKIM and DMARC, honour opt-outs the day they arrive, and have the rules of the countries you write to checked. The built-in market levels are working guidance, not legal advice
+- **FFmpeg.** The Windows "essentials" build is GPL; using it as an external program is fine, redistributing it carries GPL obligations

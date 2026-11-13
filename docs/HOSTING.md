@@ -1,0 +1,105 @@
+# Hosting and rollout
+
+One Cloudflare Worker with static assets serves everything:
+
+| Address | Content | Directory in `workspace/edge/sites/` |
+|---|---|---|
+| `https://<slug>.<base_domain>/` | a purchased tour | `<slug>/` |
+| `https://<previews_label>.<base_domain>/<token>/` | a private preview page (film, preview tour, offers) | `_p/<token>/` |
+
+The Worker (`edge/src`) maps the `Host` header to a directory, sets cache and security headers, answers range requests for the films and returns 404 for anything else. It holds no secrets and no state.
+
+## From order to live address
+
+`tours order` (or the form at `tours form`) stores the order and runs seven steps. Each step is idempotent and its state is kept in the registry, so a failed order resumes where it stopped: `python -m staylens tours provision <slug>`.
+
+| Step | Work |
+|---|---|
+| `validate` | Slug shape, reserved words, not used by another tour; every image exists |
+| `media` | Copies (or downloads) every scene image and the logo into `workspace/tours/<slug>/media`, so the order is self-contained |
+| `build` | Builds the static site into `workspace/tours/<slug>/site` |
+| `repo` | Creates the private repository `<owner>/<repo_prefix><slug>` and pushes one commit: `tour.json`, `media/`, `README.md` |
+| `deploy` | Puts the site into `sites/<slug>/`, writes `wrangler.jsonc` and runs `wrangler deploy` |
+| `verify` | Polls `https://<slug>.<base_domain>/tour.json` until it serves this tour's id (a new certificate can take a few minutes) |
+| `notify` | Emails the owner the live address, when the order names an owner |
+
+A retryable failure (network, Cloudflare, GitHub) is retried after 30 seconds, 2 minutes and 8 minutes; then the tour is `failed`. A configuration error fails at once. `tours status <slug>` shows every step.
+
+## Repositories
+
+- One private repository per tour, named `<repo_prefix><slug>` (default `staylens-tour-<slug>`), in the account `gh` is signed in to. An organization is refused unless `github.allow_organization` is set.
+- The repository is the tour's source of truth: the order form as `tour.json` (without the owner's contact details) plus the source images. The site can be rebuilt from it alone.
+- An existing repository is adopted only when its `tour.json` carries the same tour id. A repository of that name that belongs to something else is never touched.
+- Commits are authored as `github.author_name` / `github.author_email` (default: your login and GitHub no-reply address). Messages are plain descriptions of the change, with no tool attribution or co-author trailers.
+
+## Sign-in
+
+```powershell
+python -m staylens edge login    # opens Cloudflare in the browser: choose the account that owns the zone
+gh auth status
+python -m staylens doctor
+```
+
+`wrangler login` normally keeps one login for the whole machine, shared by every project. A machine that deploys for more than one Cloudflare account would then send a deploy to whichever account was used last. StayLens therefore keeps a sign-in of its own per base domain (`hosting.login: project`, stored under `%LOCALAPPDATA%\staylens\cloudflare\<base_domain>`), and the machine-wide login of your other projects is never read or changed. Cloudflare variables in your shell (`CLOUDFLARE_API_TOKEN` and the like) are not passed on to deploys either.
+
+| `hosting.login` | Deploys use |
+|---|---|
+| `project` (default) | the sign-in made with `python -m staylens edge login` |
+| `global` | the machine-wide `npx wrangler login` |
+| either, with `STAYLENS_CLOUDFLARE_API_TOKEN` set | that API token (template "Edit Cloudflare Workers" plus Zone > Zone > Read, limited to the zone's account). For machines without a browser |
+
+Before every deploy the sign-in is asked which account holds the zone of `hosting.base_domain`, and the Worker is deployed to that account. A sign-in that cannot see the zone is refused before anything is uploaded, so a wrong login never leaves a Worker behind in another account. `doctor` shows the zone and account a deploy would use; `hosting.account_id` optionally pins the account.
+
+## Mode 1: `custom_domain` (default)
+
+Every tour host and the previews host is attached to the Worker as a Custom Domain. Cloudflare creates the DNS record and the certificate. Nothing else in the zone is affected, so this is the mode for a domain that also runs other things.
+
+- Works with the wrangler login alone; no API token and no dashboard step
+- Going live changes the zone: one DNS record and one certificate per tour
+- Safety check before each deploy: a host that already resolves in DNS and was not attached by this workspace is refused, because wrangler would replace the existing record. This applies to the previews host on the first deploy as well (pick another `hosting.previews_label` if `view` is taken)
+- A zone that has a wildcard DNS record makes every name resolve, so every new host is refused: use wildcard mode there
+
+## Mode 2: `wildcard`
+
+One route `*.<base_domain>/*` sends every sub-domain to the Worker. Going live changes nothing at Cloudflare; a new tour is online as soon as the Worker is deployed.
+
+One-time setup in the Cloudflare dashboard (the wrangler login cannot edit DNS):
+
+1. DNS > Records > Add record: type `AAAA`, name `*`, content `100::`, proxied
+2. Set `hosting.mode: wildcard` and deploy
+
+The Worker then runs in front of **every** sub-domain of the zone. Hosts that are not tours are passed through to whatever served them before (`hosting.passthrough_unknown_hosts`), but each such request still counts as a Worker request and depends on this Worker. Use this mode on a domain that exists for tours; on a shared company domain use `custom_domain`.
+
+## Limits to plan for
+
+| Limit | Value | Effect |
+|---|---|---|
+| Static asset files per Worker version | 20,000 on the Free plan; `hosting.max_files` stops at 18,000 | A tour is about 15 files plus two per scene; a preview with its tour about 40 |
+| Size of one asset | 25 MiB | Teaser films are a few MiB; a larger file is refused when the site is staged |
+| Worker requests | 100,000 a day on the Free plan | Every file request runs the Worker. One tour view is roughly 20 to 40 requests, so about 3,000 views a day. Workers Paid ($5 a month) includes 10 million requests |
+| Custom Domains | one per tour in `custom_domain` mode | No practical limit at this scale |
+
+## Day-to-day commands
+
+```powershell
+python -m staylens edge status                 # what is staged and where it is served
+python -m staylens edge deploy                 # deploy staged previews and tours
+python -m staylens tours list
+python -m staylens tours status <slug>
+python -m staylens tours provision <slug>      # resume a failed order
+python -m staylens tours remove <slug>         # take a tour offline (repository is kept)
+```
+
+To test the Worker locally without deploying:
+
+```powershell
+cd workspace\edge
+npx wrangler dev -c wrangler.dev.jsonc
+curl.exe -H "Host: <slug>.<base_domain>" http://127.0.0.1:8787/tour.json
+```
+
+## Rollback
+
+`npx wrangler rollback` in `workspace\edge` returns all traffic to the previous Worker version, including the previous set of files. Then fix the cause and deploy again.
+
+After `tours remove`, the tour's address answers 404. If the host should disappear from the zone as well, delete its Custom Domain under Workers & Pages > `<worker_name>` > Settings > Domains & Routes.

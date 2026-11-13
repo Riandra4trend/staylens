@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>{{ property_name }} · preview by {{ company }}</title>
+<style>
+  :root { color-scheme: light dark; --ink: #0f172a; --muted: #5b6577; --line: #e2e8f0; --bg: #f8fafc;
+          --card: #ffffff; --brand: #0f766e; --brand-ink: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8edf5; --muted: #9aa7ba; --line: #253146; --bg: #0b1220; --card: #111a2c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 18px 48px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { margin: 6px 0 10px; font-size: clamp(26px, 5vw, 40px); line-height: 1.15; }
+  h2 { margin: 36px 0 10px; font-size: 22px; }
+  .lede { color: var(--muted); max-width: 62ch; }
+  video, iframe { width: 100%; border: 0; border-radius: 14px; background: #000; display: block; }
+  video.wide { aspect-ratio: 16 / 9; }
+  .tall-wrap { max-width: 320px; }
+  video.tall { aspect-ratio: 9 / 16; }
+  iframe { aspect-ratio: 16 / 10; min-height: 380px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .offers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .offer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .offer h3 { margin: 0 0 4px; font-size: 18px; }
+  .price { font-size: 26px; font-weight: 700; margin: 2px 0 8px; }
+  .offer p { margin: 0; color: var(--muted); }
+  .cta { display: inline-block; margin: 22px 0 0; padding: 13px 22px; border-radius: 999px;
+         background: var(--brand); color: var(--brand-ink); font-weight: 600; text-decoration: none; }
+  .cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p>Preview · made by {{ company }}</p>
+    <h1>{{ property_name }}</h1>
+    <p class="lede" style="text-transform:none;letter-spacing:0;font-size:16px">
+      We put this together from the photos on your public listing to show what a short film and
+      a walk-through tour of your property could look like. Nothing here is published anywhere
+      else, and this page disappears on {{ expires_on }}.
+    </p>
+  </header>
+
+  {% if film_wide %}
+  <h2>The film</h2>
+  <video class="wide" controls playsinline preload="metadata" poster="poster.jpg">
+    <source src="{{ film_wide }}" type="video/mp4">
+  </video>
+  <p class="hint">A short cut with a preview mark. The finished film is longer, clean and delivered in landscape and portrait.</p>
+  {% endif %}
+
+  {% if film_tall %}
+  <h2>Portrait cut for Reels and Stories</h2>
+  <div class="tall-wrap">
+    <video class="tall" controls playsinline preload="none" poster="{{ tall_poster }}">
+      <source src="{{ film_tall }}" type="video/mp4">
+    </video>
+  </div>
+  {% endif %}
+
+  {% if has_tour %}
+  <h2>The walk-through tour</h2>
+  <iframe src="./tour/" title="Preview tour of {{ property_name }}" loading="lazy" allow="fullscreen; accelerometer; gyroscope"></iframe>
+  <p class="hint">Drag to look around, use the arrows to move on. <a href="./tour/">Open the tour on its own page</a>.
+    A purchased tour covers every space, lives on its own web address and links to your booking page.</p>
+  {% endif %}
+
+  <h2>What you can order</h2>
+  <div class="offers">
+    {% for offer in offers %}
+    <section class="offer">
+      <h3>{{ offer.name }}</h3>
+      <div class="price">{{ offer.price_label }}</div>
+      <p>{{ offer.blurb }}</p>
+    </section>
+    {% endfor %}
+  </div>
+  <a class="cta" href="{{ order_mailto }}">Reply to {{ sender_name }}</a>
+
+  <footer>
+    <p>{{ sender_name }}, {{ company }}{% if postal_address %} · {{ postal_address }}{% endif %}{% if website %} · <a href="{{ website }}" rel="noopener">{{ website_label }}</a>{% endif %}</p>
+    <p>The photos belong to you or your photographer; we used them only to build this private preview for you.
+       <a href="{{ remove_mailto }}">Ask us to remove this page</a> and it is deleted the same day, and we will not write again.</p>
+  </footer>
+</main>
+</body>
+</html>

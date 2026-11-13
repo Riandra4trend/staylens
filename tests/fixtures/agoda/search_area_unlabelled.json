@@ -1,0 +1,927 @@
+{
+ "data": {
+  "areaSearch": {
+   "featuredPulseProperties": [],
+   "searchResult": {
+    "searchInfo": {
+     "hasSecretDeal": true,
+     "isComplete": true,
+     "totalFilteredHotels": 2676,
+     "hasEscapesPackage": false,
+     "searchStatus": {
+      "searchCriteria": {
+       "checkIn": "2026-12-14T00:00:00.000+07:00"
+      },
+      "searchStatus": "Normal"
+     },
+     "objectInfo": {
+      "objectName": "Seminyak",
+      "cityName": "Bali",
+      "cityEnglishName": "Bali",
+      "countryId": 192,
+      "countryEnglishName": "Indonesia",
+      "mapLatitude": -8.671634,
+      "mapLongitude": 115.165786,
+      "mapZoomLevel": 14,
+      "wlPreferredCityName": null,
+      "wlPreferredCountryName": null,
+      "cityId": 17193
+     }
+    }
+   },
+   "properties": [
+    {
+     "propertyId": 60730074,
+     "propertyResultType": "NormalProperty",
+     "content": {
+      "informationSummary": {
+       "hotelCharacter": null,
+       "propertyLinks": {
+        "propertyPage": "/casa-vera-delightful-1-bedroom-villa-in-the-heart-of-umalas/hotel/all/bali-id.html"
+       },
+       "atmospheres": [
+        {
+         "id": 1,
+         "name": "shopping"
+        },
+        {
+         "id": 6,
+         "name": "restaurants"
+        },
+        {
+         "id": 9,
+         "name": "beaches"
+        },
+        {
+         "id": 10,
+         "name": "relaxing massages and spas"
+        }
+       ],
+       "isSustainableTravel": false,
+       "localeName": "Casa Vera - Delightful 1-Bedroom Villas in the Heart of Umalas",
+       "defaultName": "Casa Vera - Delightful 1-Bedroom Villas in the Heart of Umalas",
+       "displayName": "Casa Vera - Delightful 1-Bedroom Villas in the Heart of Umalas",
+       "accommodationType": 28,
+       "awardYear": null,
+       "hasHostExperience": true,
+       "nhaSummary": {
+        "hostPropertyCount": 0
+       },
+       "address": {
+        "countryCode": "ID",
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "area": {
+         "id": 27988,
+         "name": "Seminyak"
+        }
+       },
+       "propertyType": "NonHotel",
+       "rating": 3.5,
+       "isGovernmentVerifiedStars": null,
+       "agodaGuaranteeProgram": false,
+       "remarks": null,
+       "spokenLanguages": [
+        {
+         "id": 1
+        },
+        {
+         "id": 26
+        }
+       ],
+       "geoInfo": {
+        "latitude": -8.658307075500488,
+        "longitude": 115.15225219726562
+       }
+      },
+      "nonHotelAccommodation": {
+       "masterRooms": [
+        {
+         "noOfBathrooms": 1,
+         "noOfBedrooms": 1,
+         "noOfBeds": 1,
+         "roomSizeSqm": 98.0,
+         "highlightedFacilities": [
+          "kitchen"
+         ]
+        }
+       ],
+       "hostLevel": null,
+       "supportedLongStay": null
+      },
+      "images": {
+       "hotelImages": [
+        {
+         "id": 876305478,
+         "caption": "Exterior view",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592807012.jpg?k=9462808d495cfb54da846a3aa76b4f5bf9ddc6828f3bb78c623f999ad92a3393&o="
+          }
+         ]
+        },
+        {
+         "id": 876305332,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/597694456.jpg?k=c5f6e2035ba883b7d093a2d5d7b29f4933aad94f1a81971f4051cb4843e4c6d0&o="
+          }
+         ]
+        },
+        {
+         "id": 876305318,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806991.jpg?k=2d12553a9b9f8ace0194d9115d93a5e5bfefc2a755fb37cc5322a37a66301914&o="
+          }
+         ]
+        },
+        {
+         "id": 876305353,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806996.jpg?k=3ab5d990340070cf96c6aa189741d931941c0bd3f76ab6efa444e9920ad36e8e&o="
+          }
+         ]
+        },
+        {
+         "id": 876305342,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806979.jpg?k=eee54f449b710344a5ad360698d2a75d1588cf22d67698809b5b9d50cc1af03c&o="
+          }
+         ]
+        },
+        {
+         "id": 876305339,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806949.jpg?k=3c08eadf95fc1c0efba2229ffd622393d4253a442a41681bd0050921e6e022d9&o="
+          }
+         ]
+        },
+        {
+         "id": 876305370,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806980.jpg?k=e7418825f35bde9b3d5f87da0e845051c77bebf96072e2f62210c6a864893734&o="
+          }
+         ]
+        },
+        {
+         "id": 876305395,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/597694494.jpg?k=8c80b3ede7fe53dddc56698aacf70ab9daf0bf6d26893979c68b4b733cd673d6&o="
+          }
+         ]
+        },
+        {
+         "id": 876305367,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/597694507.jpg?k=eeb2d5475b03899b9acd9705e170ffcdb6f8e23605f1814deeae7e64348e39db&o="
+          }
+         ]
+        },
+        {
+         "id": 876305381,
+         "caption": "",
+         "providerId": 3038,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//q-xx.bstatic.com/xdata/images/hotel/max500/592806936.jpg?k=611e1c61553b58e3c0e09a23c1d17a535e66928271b4679117b4c2c938524848&o="
+          }
+         ]
+        }
+       ]
+      },
+      "reviews": {
+       "cumulative": {
+        "reviewCount": 5,
+        "score": 9.1
+       },
+       "cumulativeForHost": {
+        "hostAvgHotelReviewRating": 0.0,
+        "hostHotelReviewTotalCount": 0
+       }
+      }
+     },
+     "soldOut": null,
+     "pricing": {
+      "isAvailable": true,
+      "isReady": true,
+      "suggestPriceType": {
+       "suggestPrice": "Exclusive",
+       "applyType": "PRPN"
+      },
+      "offers": [
+       {
+        "bundleType": "NormalOffer",
+        "roomOffers": [
+         {
+          "room": {
+           "availableRooms": 1,
+           "pricing": [
+            {
+             "currency": "USD",
+             "price": {
+              "perNight": {
+               "exclusive": {
+                "display": 107.66,
+                "cashbackPrice": 1.24,
+                "displayAfterCashback": 106.42,
+                "originalPrice": 120.64
+               },
+               "inclusive": {
+                "display": 119.72,
+                "cashbackPrice": 1.24,
+                "displayAfterCashback": 118.48,
+                "originalPrice": 132.7
+               }
+              },
+              "perBook": {
+               "exclusive": {
+                "display": 215.32,
+                "cashbackPrice": 2.48,
+                "displayAfterCashback": 212.84,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 25.96,
+                "originalPrice": 241.28,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 215.32,
+                  "allInclusive": 239.44
+                 },
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 239.44,
+                "crossedOutPrice": 265.4,
+                "cashbackPrice": 2.48,
+                "displayAfterCashback": 236.96,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 25.96,
+                "originalPrice": 265.4,
+                "autoAppliedPromoDiscount": null,
+                "loyaltyOfferSummary": {
+                 "status": null,
+                 "basePrice": {
+                  "exclusive": 215.32,
+                  "allInclusive": 239.44
+                 },
+                 "offers": []
+                }
+               }
+              },
+              "perRoomPerNight": {
+               "exclusive": {
+                "display": 107.66,
+                "crossedOutPrice": 120.64,
+                "cashbackPrice": 1.24,
+                "displayAfterCashback": 106.42,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 12.98,
+                "originalPrice": 120.64,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 215.32,
+                  "allInclusive": 239.44
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               },
+               "inclusive": {
+                "display": 119.72,
+                "crossedOutPrice": 132.7,
+                "cashbackPrice": 1.24,
+                "displayAfterCashback": 118.48,
+                "rebatePrice": 0.0,
+                "pseudoCouponPrice": 12.98,
+                "originalPrice": 132.7,
+                "loyaltyOfferSummary": {
+                 "basePrice": {
+                  "exclusive": 215.32,
+                  "allInclusive": 239.44
+                 },
+                 "status": null,
+                 "offers": []
+                }
+               }
+              },
+              "totalDiscount": 12,
+              "priceAfterAppliedAgodaCash": null
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "propertyId": 84548552,
+     "propertyResultType": "NormalProperty",
+     "content": {
+      "informationSummary": {
+       "hotelCharacter": null,
+       "propertyLinks": {
+        "propertyPage": "/aya-townhouses-umalas-h84548552/hotel/bali-id.html"
+       },
+       "atmospheres": [
+        {
+         "id": 1,
+         "name": "shopping"
+        },
+        {
+         "id": 6,
+         "name": "restaurants"
+        },
+        {
+         "id": 9,
+         "name": "beaches"
+        },
+        {
+         "id": 10,
+         "name": "relaxing massages and spas"
+        }
+       ],
+       "isSustainableTravel": false,
+       "localeName": "Aya Townhouses - Umalas",
+       "defaultName": "Aya Townhouses - Umalas",
+       "displayName": "Aya Townhouses - Umalas",
+       "accommodationType": 30,
+       "awardYear": null,
+       "hasHostExperience": false,
+       "nhaSummary": {
+        "hostPropertyCount": 0
+       },
+       "address": {
+        "countryCode": "ID",
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "area": {
+         "id": 27988,
+         "name": "Seminyak"
+        }
+       },
+       "propertyType": "NonHotel",
+       "rating": 3.0,
+       "isGovernmentVerifiedStars": null,
+       "agodaGuaranteeProgram": false,
+       "remarks": null,
+       "spokenLanguages": [
+        {
+         "id": 26
+        },
+        {
+         "id": 1
+        }
+       ],
+       "geoInfo": {
+        "latitude": -8.66943073272705,
+        "longitude": 115.15882110595703
+       }
+      },
+      "nonHotelAccommodation": {
+       "masterRooms": [],
+       "hostLevel": null,
+       "supportedLongStay": null
+      },
+      "images": {
+       "hotelImages": [
+        {
+         "id": 1675688029,
+         "caption": "Exterior view",
+         "providerId": 28706,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/91645057/0/2841c733993528a9154b73f660cf5b8e.jpeg?va=1&ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1675688027,
+         "caption": "Exterior view",
+         "providerId": 28706,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/91645057/0/7cbd42c62acd703ed6c8eaaccecde502.jpeg?va=1&ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1675688028,
+         "caption": "Exterior view",
+         "providerId": 28706,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/91645057/0/2569a6d976586681b56d2f0aa9839c38.jpeg?va=1&ce=3"
+          }
+         ]
+        },
+        {
+         "id": 1675690109,
+         "caption": "",
+         "providerId": 28706,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/91645057/1453565497/265a594e9ef54cde70a817b4a3131501.jpeg?va=1&ce=3"
+          }
+         ]
+        }
+       ]
+      },
+      "reviews": {
+       "cumulative": null,
+       "cumulativeForHost": {
+        "hostAvgHotelReviewRating": 0.0,
+        "hostHotelReviewTotalCount": 0
+       }
+      }
+     },
+     "soldOut": null,
+     "pricing": {
+      "isAvailable": false,
+      "isReady": false,
+      "suggestPriceType": {
+       "suggestPrice": "Exclusive",
+       "applyType": "PRPN"
+      },
+      "offers": []
+     }
+    },
+    {
+     "propertyId": 823125,
+     "propertyResultType": "NormalProperty",
+     "content": {
+      "informationSummary": {
+       "hotelCharacter": null,
+       "propertyLinks": {
+        "propertyPage": "/bvilla-seaside/hotel/bali-id.html"
+       },
+       "atmospheres": [
+        {
+         "id": 1,
+         "name": "shopping"
+        },
+        {
+         "id": 6,
+         "name": "restaurants"
+        },
+        {
+         "id": 9,
+         "name": "beaches"
+        },
+        {
+         "id": 10,
+         "name": "relaxing massages and spas"
+        }
+       ],
+       "isSustainableTravel": false,
+       "localeName": "Bvilla Seaside",
+       "defaultName": "Bvilla Seaside",
+       "displayName": "Bvilla Seaside",
+       "accommodationType": 122,
+       "awardYear": null,
+       "hasHostExperience": false,
+       "nhaSummary": {
+        "hostPropertyCount": 0
+       },
+       "address": {
+        "countryCode": "ID",
+        "country": {
+         "id": 192,
+         "name": "Indonesia"
+        },
+        "city": {
+         "id": 17193,
+         "name": "Bali"
+        },
+        "area": {
+         "id": 27988,
+         "name": "Seminyak"
+        }
+       },
+       "propertyType": "Hotel",
+       "rating": 5.0,
+       "isGovernmentVerifiedStars": null,
+       "agodaGuaranteeProgram": false,
+       "remarks": null,
+       "spokenLanguages": [
+        {
+         "id": 1
+        },
+        {
+         "id": 6
+        },
+        {
+         "id": 26
+        }
+       ],
+       "geoInfo": {
+        "latitude": -8.6825175,
+        "longitude": 115.1550046
+       }
+      },
+      "nonHotelAccommodation": {
+       "masterRooms": [],
+       "hostLevel": null,
+       "supportedLongStay": null
+      },
+      "images": {
+       "hotelImages": [
+        {
+         "id": 71743326,
+         "caption": "Exterior view",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823125/-1/d8af3cfbee04485abd8834feeee74d94.jpg?va=1&ca=7&ce=1"
+          }
+         ]
+        },
+        {
+         "id": 120429659,
+         "caption": "Bed",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823125/-1/64e54d78e202d8c9de88c2de9d4320f6.jpg?va=1&ce=0"
+          }
+         ]
+        },
+        {
+         "id": 71743216,
+         "caption": "Exterior view",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823125/-1/4b36e415ec84a80fd7d29f1c7b41d668.jpg?va=1&ca=7&ce=1"
+          }
+         ]
+        },
+        {
+         "id": 71743325,
+         "caption": "Bar/lounge",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823125/-1/4f7af373f9e17f5ac4981dee8aec0193.jpg?va=1&ca=7&ce=1"
+          }
+         ]
+        },
+        {
+         "id": 120429658,
+         "caption": "Bed",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823125/-1/aaa711cc83b3aff1f49ec0b2ec55719e.jpg?va=1&ce=0"
+          }
+         ]
+        },
+        {
+         "id": 804080890,
+         "caption": "",
+         "providerId": 27996,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/60402010/0/58474d882a830053b4d3afc3f91e7f81.jpeg?va=1&ce=0"
+          }
+         ]
+        },
+        {
+         "id": 951248204,
+         "caption": "",
+         "providerId": 28194,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/property/70386062/0/eae6f453cff3be91fa620b7c591fe508.jpeg?va=1&ce=2"
+          }
+         ]
+        },
+        {
+         "id": 45915425,
+         "caption": "Bed",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823/823125/823125_16083013120045915425.jpg?va=1&ca=13&ce=1"
+          }
+         ]
+        },
+        {
+         "id": 45915424,
+         "caption": "Bed",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823/823125/823125_16083013120045915424.jpg?va=1&ca=13&ce=1"
+          }
+         ]
+        },
+        {
+         "id": 45915557,
+         "caption": "Bed",
+         "providerId": 332,
+         "urls": [
+          {
+           "key": "original",
+           "value": "//pix8.agoda.net/hotelImages/823/823125/823125_16083013180045915557.jpg?va=1&ca=13&ce=1"
+          }
+         ]
+        }
+       ]
+      },
+      "reviews": {
+       "cumulative": {
+        "reviewCount": 86,
+        "score": 8.1
+       },
+       "cumulativeForHost": null
+      }
+     },
+     "soldOut": null,
+     "pricing": {
+      "isAvailable": false,
+      "isReady": false,
+      "suggestPriceType": {
+       "suggestPrice": "Exclusive",
+       "applyType": "PRPN"
+      },
+      "offers": []
+     }
+    }
+   ],
+   "searchEnrichment": {
+    "pageToken": null
+   },
+   "aggregation": {
+    "matrixGroupResults": [
+     {
+      "matrixGroup": "AccommodationType",
+      "matrixItemResults": [
+       {
+        "id": 34,
+        "name": "Hotel",
+        "count": 1061,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 29,
+        "name": "Apartment/Flat",
+        "count": 160,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 37,
+        "name": "Resort",
+        "count": 94,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 120,
+        "name": "Serviced apartment",
+        "count": 31,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 32,
+        "name": "Guesthouse/bed and breakfast",
+        "count": 116,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 28,
+        "name": "Villa",
+        "count": 2331,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 131,
+        "name": "Entire House",
+        "count": 321,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 122,
+        "name": "Resort villa",
+        "count": 304,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 33,
+        "name": "Hostel",
+        "count": 8,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 103,
+        "name": "Entire bungalow",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 30,
+        "name": "Villa",
+        "count": 51,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 105,
+        "name": "Capsule hotel",
+        "count": 2,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 110,
+        "name": "Holiday park/caravan park",
+        "count": 7,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 111,
+        "name": "Inn",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 108,
+        "name": "Homestay",
+        "count": 25,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 112,
+        "name": "Lodge",
+        "count": 1,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 107,
+        "name": "Country house",
+        "count": 1,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 89,
+        "name": "Family/child friendly",
+        "count": 1001,
+        "filterKey": "HotelFacilities",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 141,
+        "name": "Guest House",
+        "count": 19,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 136,
+        "name": "Cabin",
+        "count": 4,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 135,
+        "name": "Bed & Breakfast",
+        "count": 3,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       },
+       {
+        "id": 145,
+        "name": "Loft",
+        "count": 2,
+        "filterKey": "AccommodationType",
+        "filterRequestType": "IDs",
+        "syncId": null,
+        "extraDataResults": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

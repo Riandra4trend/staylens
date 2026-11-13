@@ -1,0 +1,71 @@
+[project]
+name = "staylens"
+version = "0.1.0"
+description = "Finds luxury stays on OTAs and Google Maps, turns their photos into a 360-style overview video and a walkable virtual tour, runs reviewed, compliance-aware outreach and provisions each purchased tour on its own subdomain."
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "dnspython>=2.7",
+    "httpx>=0.28",
+    "jinja2>=3.1",
+    "playwright>=1.49",
+    "pydantic>=2.9",
+    "pyyaml>=6.0.2",
+    "rich>=13.9",
+    "typer>=0.15",
+    "tzdata>=2025.1",
+]
+
+[project.scripts]
+staylens = "staylens.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+# Windows is the primary development platform: only pick versions that ship win_amd64 wheels.
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+# mypy's wheels hold mypyc-compiled modules that Windows Smart App Control refuses; the source
+# build is pure Python (slower type checks, nothing native to refuse).
+no-binary-package = ["mypy"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/staylens"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-pyyaml>=6.0.12",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "PTH", "N"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["playwright.*", "bs4.*", "dns.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not live' --import-mode=importlib"
+pythonpath = ["tests"]
+markers = [
+    "media: needs ffmpeg/ffprobe on PATH",
+    "live: talks to real websites (opt in with -m live)",
+]

@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+viewer/dist/
+edge/.wrangler/
+edge/dist/
+
+# Local state: leads, media, outreach records and the local configuration
+workspace/
+staylens.yaml
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+
+# OS
+Thumbs.db
+.DS_Store

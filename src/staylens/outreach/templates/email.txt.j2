@@ -1,0 +1,31 @@
+Hello {{ property_name }} team,
+
+I'm {{ sender_name }} from {{ company_name }}. We make look-around films and virtual tours for villas and apartments.
+
+{{ opening }}
+
+{{ made }}
+
+{{ preview_url }}
+
+Looking costs nothing and nothing has been published anywhere else. If you would like to use them, these are the two things we offer:
+
+{% for offer in offers %}
+- {{ offer.name }} ({{ offer.price }}){% if offer.blurb %}: {{ offer.blurb }}{% endif %}
+
+{% endfor %}
+
+{{ ask }}
+
+{{ sender_name }}
+{{ company_name }}
+{% for line in signature_lines %}
+{{ line }}
+{% endfor %}
+
+---
+{{ sender_name }}, {{ company_name }}
+{{ postal_address }}
+{{ why }}
+To opt out, reply with "unsubscribe" or write to {{ unsubscribe_address }} ({{ unsubscribe_mailto }}) and we will not contact you again.
+{{ removal }}

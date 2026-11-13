@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayLens review · {{ generated }}</title>
+<style>
+  :root { color-scheme: light dark; --ink: #0f172a; --muted: #5b6577; --line: #e2e8f0; --bg: #f8fafc; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e8edf5; --muted: #9aa7ba; --line: #253146; --bg: #0b1220; --card: #111a2c; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; background: var(--card); font-size: 13px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+  summary { cursor: pointer; padding: 12px 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  summary b { font-size: 16px; }
+  .tier { font-weight: 700; border-radius: 6px; padding: 0 7px; border: 1px solid var(--line); }
+  .body { padding: 0 14px 14px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 800px) { .body { grid-template-columns: 1fr; } }
+  video { width: 100%; border-radius: 10px; background: #000; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 6px 0; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  code { font: 13px ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  ul { margin: 4px 0; padding-left: 18px; }
+  h3 { margin: 10px 0 2px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>StayLens review</h1>
+  <div class="muted">{{ generated }} · {{ leads|length }} leads shown · mail provider <code>{{ provider }}</code> · sends need approval: <code>{{ require_approval }}</code></div>
+  <div class="counts">
+    {% for stage, count in counts %}<span class="pill">{{ stage }} {{ count }}</span>{% endfor %}
+  </div>
+
+  {% for lead in leads %}
+  <details{% if lead.messages %} open{% endif %}>
+    <summary>
+      <b>{{ lead.name }}</b>
+      {% if lead.tier %}<span class="tier">{{ lead.tier }} · {{ lead.score }}</span>{% endif %}
+      <span class="pill">{{ lead.stage }}</span>
+      <span class="muted">{{ lead.place }} · <code>{{ lead.lead_id }}</code></span>
+    </summary>
+    <div class="body">
+      <div>
+        {% if lead.video %}<video controls preload="none" src="{{ lead.video }}"{% if lead.poster %} poster="{{ lead.poster }}"{% endif %}></video>{% endif %}
+        <h3>Listing</h3>
+        <div><a href="{{ lead.url }}" rel="noopener noreferrer">{{ lead.url }}</a></div>
+        {% if lead.website %}<div>Website: <a href="{{ lead.website }}" rel="noopener noreferrer">{{ lead.website }}</a></div>{% endif %}
+        {% if lead.preview_url %}<div>Preview: <a href="{{ lead.preview_url }}" rel="noopener noreferrer">{{ lead.preview_url }}</a>{% if not lead.preview_live %} <span class="muted">(staged, not deployed)</span>{% endif %}</div>{% endif %}
+        {% if lead.tour_index %}<div>Preview tour on disk: <a href="{{ lead.tour_index }}">{{ lead.tour_index }}</a> <span class="muted">(serve the folder over http to open it)</span></div>{% endif %}
+        <h3>Score</h3>
+        <ul>{% for reason in lead.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        <h3>Contacts</h3>
+        {% if lead.contacts %}
+        <ul>{% for contact in lead.contacts %}<li>{{ contact.email }} <span class="muted">{{ contact.kind }}, score {{ contact.score }}{% if contact.mx_ok is sameas false %}, no MX{% endif %}</span></li>{% endfor %}</ul>
+        {% else %}<div class="muted">none found</div>{% endif %}
+      </div>
+      <div>
+        <h3>Messages</h3>
+        {% for message in lead.messages %}
+        <div><b>#{{ message.id }}</b> <span class="pill">{{ message.channel }}</span> <span class="pill">{{ message.status }}</span>
+          {% if message.to_address %}<span class="muted">to {{ message.to_address }}</span>{% endif %}</div>
+        {% if message.compliance %}<div class="muted">{{ message.compliance.market_code }} · {{ message.compliance.level }} · {{ message.compliance.reason }}</div>{% endif %}
+        {% if message.subject %}<div><b>{{ message.subject }}</b></div>{% endif %}
+        <pre>{{ message.body_text }}</pre>
+        {% if message.error %}<div class="muted">Error: {{ message.error }}</div>{% endif %}
+        {% if message.status == "draft" %}
+        <div><code>python -m staylens outreach approve {{ message.id }}</code> · <code>python -m staylens outreach reject {{ message.id }}</code></div>
+        {% endif %}
+        {% else %}
+        <div class="muted">no message yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+</main>
+</body>
+</html>

@@ -1,0 +1,1006 @@
+{
+ "data": {
+  "searchQueries": {
+   "__typename": "SearchQueries",
+   "search": {
+    "__typename": "SearchQueryOutput",
+    "pagination": {
+     "nbResultsPerPage": 25,
+     "nbResultsTotal": 41,
+     "__typename": "SearchResultsPagination"
+    },
+    "results": [
+     {
+      "bundleRatesAvailable": false,
+      "propertyCribsAvailabilityLabel": null,
+      "relocationMode": null,
+      "nonMatchingFlexibleFilterOptions": [],
+      "acceptsWalletCredit": false,
+      "hostTraderLabel": "PROFESSIONAL",
+      "basicPropertyData": {
+       "isTestProperty": false,
+       "photos": {
+        "main": {
+         "lowResJpegUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square240/874098645.jpg?k=ed49c84f1e8fb598732feebff3fac7546e9ad34769672a38dc7cd0f7b92efcc4&o="
+         },
+         "highResJpegUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square600/874098645.jpg?k=ed49c84f1e8fb598732feebff3fac7546e9ad34769672a38dc7cd0f7b92efcc4&o="
+         },
+         "__typename": "Photo",
+         "lowResUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square240/874098645.webp?k=c5a07a7fd74714157a27d7c3194d90593efa78d97eabac156109eb4f346e81de&o="
+         },
+         "highResUrl": {
+          "relativeUrl": "/xdata/images/hotel/square600/874098645.webp?k=c5a07a7fd74714157a27d7c3194d90593efa78d97eabac156109eb4f346e81de&o=",
+          "__typename": "PhotoResource"
+         },
+         "tags": []
+        },
+        "__typename": "PropertyPhotos"
+       },
+       "paymentConfig": {
+        "installments": null,
+        "__typename": "PaymentConfig"
+       },
+       "pageName": "villa-paschalia",
+       "location": {
+        "__typename": "Location",
+        "city": "Mykonos",
+        "longitude": 25.314787638507,
+        "address": "Agios Ioannis",
+        "countryCode": "gr",
+        "latitude": 37.421580924097
+       },
+       "id": 8509591,
+       "isClosed": false,
+       "reviewScore": {
+        "secondaryTextTag": {
+         "tag": null,
+         "__typename": "TranslationTag",
+         "translation": null
+        },
+        "showScore": false,
+        "__typename": "Reviews",
+        "secondaryScore": 0.0,
+        "showSecondaryScore": false,
+        "score": 0.0,
+        "totalScoreTextTag": {
+         "translation": null,
+         "__typename": "TranslationTag"
+        },
+        "reviewCount": 0
+       },
+       "__typename": "BasicPropertyData",
+       "externalReviewScore": null,
+       "accommodationTypeId": 213,
+       "starRating": {
+        "caption": {
+         "translation": "Awarded to home and apartment-like properties by Booking.com. These represent quality ratings based on factors like facilities, size, location, and service.",
+         "__typename": "TranslationTag"
+        },
+        "tocLink": {
+         "translation": null,
+         "__typename": "TranslationTag"
+        },
+        "value": 4.0,
+        "__typename": "StarRating",
+        "showAdditionalInfoIcon": false,
+        "symbol": "TILES"
+       },
+       "ufi": -823958
+      },
+      "policies": {
+       "showInstallmentAvailable": false,
+       "enableJapaneseUsersSpecialCase": null,
+       "showNoPrepayment": false,
+       "__typename": "Policies",
+       "showPetsAllowedForFree": false,
+       "showFreeCancellation": false
+      },
+      "generatedPropertyTitle": "",
+      "isInGeniusRateSharingUfiVariant": false,
+      "licenseDetails": null,
+      "personalizedPhotos": [],
+      "seoThemes": [],
+      "propertyTypeTagMatch": null,
+      "displayName": {
+       "text": "Villa Paschalia,Sea View, Pool, Gym, Sleeps 10",
+       "translationTag": {
+        "__typename": "TranslationTag",
+        "translation": null
+       },
+       "__typename": "TextWithTranslationTag"
+      },
+      "soldOutInfo": {
+       "__typename": "SoldOutInfo",
+       "alternativeDatesMessages": [],
+       "messages": [],
+       "isSoldOut": false
+      },
+      "showAdLabel": false,
+      "personalizedSummary": {
+       "__typename": "PersonalizedReviewSummary",
+       "languageCode": "",
+       "segment": "",
+       "reviewsCount": 0,
+       "summary": ""
+      },
+      "customBadges": {
+       "showBhTravelCreditBadge": false,
+       "showSkiToDoor": false,
+       "showOnlineCheckinBadge": null,
+       "__typename": "CustomBadges"
+      },
+      "__typename": "SearchResultProperty",
+      "description": null,
+      "sponsoredListingData": null,
+      "propertyUspBadges": [],
+      "isNewlyOpened": false,
+      "showGeniusLoginMessage": false,
+      "location": {
+       "publicTransportDistanceDescription": null,
+       "isCentrallyLocated": false,
+       "beachWalkingTime": null,
+       "popularFreeDistrictName": null,
+       "skiLiftDistance": null,
+       "displayLocation": "Mikonos",
+       "__typename": "SearchResultsPropertyLocation",
+       "isWithinBestLocationScoreArea": false,
+       "beachDistance": null,
+       "geoDistanceMeters": null,
+       "nearbyBeachNames": [],
+       "mainDistance": null
+      },
+      "nbWishlists": 0,
+      "propertySustainability": {
+       "certifications": null,
+       "isSustainable": false,
+       "__typename": "SrPropertySustainability"
+      },
+      "persuasion": {
+       "nativeAdsCpc": null,
+       "preferred": false,
+       "__typename": "SearchResultPersuasion",
+       "highlighted": false,
+       "autoextended": false,
+       "geniusRateAvailable": false,
+       "showNativeAdLabel": false,
+       "preferredPlus": false,
+       "nativeAdId": null
+      },
+      "descriptionSummary": null,
+      "geniusInfo": null,
+      "preferredCommissionBoostEnabled": false,
+      "visibilityBoosterEnabled": null,
+      "recommendedDate": {
+       "__typename": "RecommendedDate",
+       "checkout": "",
+       "checkin": "",
+       "lengthOfStay": 0
+      },
+      "cardLabels": [],
+      "priceDisplayInfoIrene": {
+       "useRoundedAmount": true,
+       "displayPrice": {
+        "__typename": "PriceDisplayAggregatedIrene",
+        "amountPerStayHotelCurr": {
+         "__typename": "PriceDisplayIrene",
+         "amountRounded": "€ 5,109",
+         "currency": "EUR",
+         "amount": "€ 5,109.12",
+         "amountUnformatted": 5109.1208
+        },
+        "copy": {
+         "translation": "Total",
+         "__typename": "TranslationTag"
+        },
+        "amountPerStay": {
+         "__typename": "PriceDisplayIrene",
+         "amountUnformatted": 5654.00851259523,
+         "amountRounded": "US$5,654",
+         "amount": "US$5,654.01",
+         "currency": "USD"
+        }
+       },
+       "averagePricePerNight": {
+        "__typename": "PriceDisplayIrene",
+        "amountUnformatted": 0.0,
+        "amountRounded": "",
+        "currency": "",
+        "amount": ""
+       },
+       "badges": [],
+       "chargesInfo": {
+        "translation": "Includes taxes and fees",
+        "__typename": "TranslationTag"
+       },
+       "excludedCharges": {
+        "__typename": "ExcludeChargesIrene",
+        "excludeChargesList": [],
+        "excludeChargesAggregated": {
+         "amountPerStay": {
+          "amountRounded": "",
+          "amount": "",
+          "currency": "",
+          "amountUnformatted": 0.0,
+          "__typename": "PriceDisplayIrene"
+         },
+         "copy": {
+          "translation": null,
+          "__typename": "TranslationTag"
+         },
+         "__typename": "PriceDisplayAggregatedIrene"
+        }
+       },
+       "rewards": {
+        "rewardsAggregated": {
+         "__typename": "PriceDisplayAggregatedIrene",
+         "copy": {
+          "__typename": "TranslationTag",
+          "translation": null
+         },
+         "amountPerStay": {
+          "__typename": "PriceDisplayIrene",
+          "amountUnformatted": 0.0,
+          "amountRounded": "",
+          "amount": "",
+          "currency": ""
+         }
+        },
+        "rewardsList": [],
+        "__typename": "RewardsIrene"
+       },
+       "__typename": "PriceDisplayInfoIrene",
+       "discounts": [],
+       "priceBeforeDiscount": {
+        "copy": {
+         "translation": null,
+         "__typename": "TranslationTag"
+        },
+        "amountPerStay": {
+         "amountUnformatted": 0.0,
+         "amountRounded": "",
+         "currency": "",
+         "amount": "",
+         "__typename": "PriceDisplayIrene"
+        },
+        "__typename": "PriceDisplayAggregatedIrene"
+       },
+       "serverTranslations": [],
+       "displayConfig": [
+        {
+         "value": false,
+         "__typename": "PriceDisplayConfigItemIrene",
+         "key": "use_nightly_prices"
+        },
+        {
+         "value": false,
+         "__typename": "PriceDisplayConfigItemIrene",
+         "key": "use_nightly_as_dominant"
+        },
+        {
+         "key": "use_js_tracking",
+         "__typename": "PriceDisplayConfigItemIrene",
+         "value": true
+        }
+       ],
+       "taxExceptions": []
+      },
+      "topPhotos": [],
+      "isTpiExclusiveProperty": false,
+      "ribbon": null,
+      "blocks": [
+       {
+        "finalPrice": {
+         "__typename": "Price",
+         "currency": "USD",
+         "amount": 5654.00851259523
+        },
+        "hasCrib": false,
+        "mealPlanIncluded": null,
+        "blockId": {
+         "policyGroupId": "430950206",
+         "occupancy": 10,
+         "bundleId": 0,
+         "roomId": "850959101",
+         "mealPlanId": 0,
+         "packageId": "0",
+         "__typename": "BlockId"
+        },
+        "originalPrice": {
+         "currency": "EUR",
+         "amount": 5109.1208,
+         "__typename": "Price"
+        },
+        "thirdPartyInventoryContext": {
+         "__typename": "ThirdPartyInventoryContext",
+         "isTpiBlock": false
+        },
+        "onlyXLeftMessage": null,
+        "freeCancellationUntil": null,
+        "blockMatchTags": {
+         "freeStayChildrenAges": [],
+         "__typename": "BlockMatchTags",
+         "childStaysForFree": false
+        },
+        "__typename": "Block"
+       }
+      ],
+      "mealPlanIncluded": null,
+      "badges": []
+     },
+     {
+      "propertyUspBadges": [],
+      "sponsoredListingData": null,
+      "description": null,
+      "__typename": "SearchResultProperty",
+      "customBadges": {
+       "__typename": "CustomBadges",
+       "showOnlineCheckinBadge": null,
+       "showBhTravelCreditBadge": false,
+       "showSkiToDoor": false
+      },
+      "personalizedSummary": {
+       "summary": "",
+       "reviewsCount": 0,
+       "segment": "",
+       "languageCode": "",
+       "__typename": "PersonalizedReviewSummary"
+      },
+      "showAdLabel": false,
+      "soldOutInfo": {
+       "__typename": "SoldOutInfo",
+       "isSoldOut": false,
+       "alternativeDatesMessages": [],
+       "messages": []
+      },
+      "displayName": {
+       "__typename": "TextWithTranslationTag",
+       "translationTag": {
+        "translation": null,
+        "__typename": "TranslationTag"
+       },
+       "text": "Elia Sea View Luxury Villa"
+      },
+      "propertyTypeTagMatch": null,
+      "seoThemes": [],
+      "personalizedPhotos": [],
+      "licenseDetails": null,
+      "isInGeniusRateSharingUfiVariant": false,
+      "generatedPropertyTitle": "",
+      "policies": {
+       "__typename": "Policies",
+       "showNoPrepayment": false,
+       "enableJapaneseUsersSpecialCase": null,
+       "showInstallmentAvailable": false,
+       "showFreeCancellation": false,
+       "showPetsAllowedForFree": false
+      },
+      "basicPropertyData": {
+       "paymentConfig": {
+        "__typename": "PaymentConfig",
+        "installments": null
+       },
+       "pageName": "elia-sea-view-luxury-villa",
+       "location": {
+        "city": "Elia Beach",
+        "__typename": "Location",
+        "address": "7 Miroforou",
+        "longitude": 25.3889618515205,
+        "latitude": 37.4294081220423,
+        "countryCode": "gr"
+       },
+       "isClosed": false,
+       "reviewScore": {
+        "reviewCount": 4,
+        "totalScoreTextTag": {
+         "__typename": "TranslationTag",
+         "translation": "Exceptional"
+        },
+        "score": 9.5,
+        "showSecondaryScore": true,
+        "secondaryScore": 9.4,
+        "__typename": "Reviews",
+        "showScore": true,
+        "secondaryTextTag": {
+         "translation": "Value for money",
+         "__typename": "TranslationTag",
+         "tag": "hotel_value"
+        }
+       },
+       "id": 2637668,
+       "isTestProperty": false,
+       "photos": {
+        "main": {
+         "lowResJpegUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square240/112312132.jpg?k=591bb85b6077e44c38b0af179d21a7b80619e9e1af62aa0965be421ba070c9ff&o="
+         },
+         "highResJpegUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square600/112312132.jpg?k=591bb85b6077e44c38b0af179d21a7b80619e9e1af62aa0965be421ba070c9ff&o="
+         },
+         "__typename": "Photo",
+         "highResUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square600/112312132.webp?k=416c2bf11a0c0d6749e298f8fa19be2066904b4c7fd9f5d3f2b66b0020ebdd15&o="
+         },
+         "lowResUrl": {
+          "relativeUrl": "/xdata/images/hotel/square240/112312132.webp?k=416c2bf11a0c0d6749e298f8fa19be2066904b4c7fd9f5d3f2b66b0020ebdd15&o=",
+          "__typename": "PhotoResource"
+         },
+         "tags": [
+          {
+           "id": 260,
+           "__typename": "PhotoTag"
+          }
+         ]
+        },
+        "__typename": "PropertyPhotos"
+       },
+       "accommodationTypeId": 213,
+       "ufi": 900039571,
+       "starRating": null,
+       "__typename": "BasicPropertyData",
+       "externalReviewScore": {
+        "__typename": "ExternalReviews",
+        "showScore": true,
+        "score": 10.0,
+        "totalScoreTextTag": {
+         "__typename": "TranslationTag",
+         "translation": "Exceptional"
+        },
+        "reviewCount": 21
+       }
+      },
+      "hostTraderLabel": "PRIVATE",
+      "acceptsWalletCredit": false,
+      "nonMatchingFlexibleFilterOptions": [],
+      "relocationMode": null,
+      "propertyCribsAvailabilityLabel": null,
+      "bundleRatesAvailable": false,
+      "badges": [],
+      "blocks": [
+       {
+        "__typename": "Block",
+        "blockMatchTags": {
+         "childStaysForFree": false,
+         "__typename": "BlockMatchTags",
+         "freeStayChildrenAges": []
+        },
+        "freeCancellationUntil": null,
+        "onlyXLeftMessage": null,
+        "thirdPartyInventoryContext": {
+         "isTpiBlock": false,
+         "__typename": "ThirdPartyInventoryContext"
+        },
+        "originalPrice": {
+         "currency": "EUR",
+         "amount": 2184.0001,
+         "__typename": "Price"
+        },
+        "mealPlanIncluded": null,
+        "hasCrib": false,
+        "blockId": {
+         "bundleId": 0,
+         "policyGroupId": "126437329",
+         "occupancy": 6,
+         "__typename": "BlockId",
+         "packageId": "0",
+         "mealPlanId": 0,
+         "roomId": "263766801"
+        },
+        "finalPrice": {
+         "__typename": "Price",
+         "currency": "USD",
+         "amount": 2416.92370180577
+        }
+       }
+      ],
+      "mealPlanIncluded": null,
+      "ribbon": null,
+      "isTpiExclusiveProperty": false,
+      "topPhotos": [],
+      "priceDisplayInfoIrene": {
+       "__typename": "PriceDisplayInfoIrene",
+       "excludedCharges": {
+        "__typename": "ExcludeChargesIrene",
+        "excludeChargesList": [
+         {
+          "chargeType": 21,
+          "chargeInclusion": "INCLUDED",
+          "__typename": "ChargeDisplayIrene",
+          "amountPerStay": {
+           "currency": "USD",
+           "amount": "US$0",
+           "amountRounded": "US$0",
+           "amountUnformatted": 0.0,
+           "__typename": "PriceDisplayIrene"
+          },
+          "chargeMode": "NOT_APPLICABLE"
+         }
+        ],
+        "excludeChargesAggregated": {
+         "__typename": "PriceDisplayAggregatedIrene",
+         "copy": {
+          "__typename": "TranslationTag",
+          "translation": null
+         },
+         "amountPerStay": {
+          "amountRounded": "",
+          "currency": "",
+          "amount": "",
+          "amountUnformatted": 0.0,
+          "__typename": "PriceDisplayIrene"
+         }
+        }
+       },
+       "chargesInfo": {
+        "__typename": "TranslationTag",
+        "translation": "Includes taxes and fees"
+       },
+       "rewards": {
+        "__typename": "RewardsIrene",
+        "rewardsList": [],
+        "rewardsAggregated": {
+         "__typename": "PriceDisplayAggregatedIrene",
+         "copy": {
+          "__typename": "TranslationTag",
+          "translation": null
+         },
+         "amountPerStay": {
+          "__typename": "PriceDisplayIrene",
+          "amountUnformatted": 0.0,
+          "currency": "",
+          "amount": "",
+          "amountRounded": ""
+         }
+        }
+       },
+       "averagePricePerNight": {
+        "amount": "",
+        "currency": "",
+        "amountRounded": "",
+        "amountUnformatted": 0.0,
+        "__typename": "PriceDisplayIrene"
+       },
+       "badges": [],
+       "useRoundedAmount": true,
+       "displayPrice": {
+        "amountPerStay": {
+         "__typename": "PriceDisplayIrene",
+         "amountUnformatted": 2416.92370180577,
+         "currency": "USD",
+         "amount": "US$2,416.92",
+         "amountRounded": "US$2,417"
+        },
+        "copy": {
+         "__typename": "TranslationTag",
+         "translation": "Total"
+        },
+        "__typename": "PriceDisplayAggregatedIrene",
+        "amountPerStayHotelCurr": {
+         "__typename": "PriceDisplayIrene",
+         "amountRounded": "€ 2,184",
+         "currency": "EUR",
+         "amount": "€ 2,184",
+         "amountUnformatted": 2184.0001
+        }
+       },
+       "serverTranslations": [],
+       "taxExceptions": [],
+       "displayConfig": [
+        {
+         "value": false,
+         "__typename": "PriceDisplayConfigItemIrene",
+         "key": "use_nightly_prices"
+        },
+        {
+         "value": false,
+         "key": "use_nightly_as_dominant",
+         "__typename": "PriceDisplayConfigItemIrene"
+        },
+        {
+         "__typename": "PriceDisplayConfigItemIrene",
+         "key": "use_js_tracking",
+         "value": true
+        }
+       ],
+       "priceBeforeDiscount": {
+        "__typename": "PriceDisplayAggregatedIrene",
+        "amountPerStay": {
+         "__typename": "PriceDisplayIrene",
+         "amount": "",
+         "currency": "",
+         "amountRounded": "",
+         "amountUnformatted": 0.0
+        },
+        "copy": {
+         "__typename": "TranslationTag",
+         "translation": null
+        }
+       },
+       "discounts": []
+      },
+      "recommendedDate": {
+       "lengthOfStay": 0,
+       "checkin": "",
+       "checkout": "",
+       "__typename": "RecommendedDate"
+      },
+      "cardLabels": [],
+      "visibilityBoosterEnabled": null,
+      "preferredCommissionBoostEnabled": false,
+      "geniusInfo": null,
+      "descriptionSummary": null,
+      "persuasion": {
+       "highlighted": false,
+       "geniusRateAvailable": false,
+       "autoextended": false,
+       "showNativeAdLabel": false,
+       "nativeAdId": null,
+       "preferredPlus": false,
+       "nativeAdsCpc": null,
+       "preferred": false,
+       "__typename": "SearchResultPersuasion"
+      },
+      "propertySustainability": {
+       "__typename": "SrPropertySustainability",
+       "isSustainable": false,
+       "certifications": null
+      },
+      "nbWishlists": 0,
+      "showGeniusLoginMessage": false,
+      "location": {
+       "displayLocation": "Elia Beach",
+       "popularFreeDistrictName": null,
+       "skiLiftDistance": null,
+       "publicTransportDistanceDescription": null,
+       "isCentrallyLocated": false,
+       "beachWalkingTime": null,
+       "nearbyBeachNames": [],
+       "mainDistance": null,
+       "__typename": "SearchResultsPropertyLocation",
+       "isWithinBestLocationScoreArea": false,
+       "geoDistanceMeters": null,
+       "beachDistance": null
+      },
+      "isNewlyOpened": false
+     },
+     {
+      "badges": [],
+      "blocks": [
+       {
+        "originalPrice": {
+         "amount": 559.8,
+         "currency": "EUR",
+         "__typename": "Price"
+        },
+        "thirdPartyInventoryContext": {
+         "__typename": "ThirdPartyInventoryContext",
+         "isTpiBlock": false
+        },
+        "freeCancellationUntil": "2026-11-29T22:00:00Z",
+        "onlyXLeftMessage": {
+         "variables": [],
+         "tag": null,
+         "__typename": "TranslationTag",
+         "translation": "We have 1 left at this price"
+        },
+        "blockMatchTags": {
+         "childStaysForFree": false,
+         "__typename": "BlockMatchTags",
+         "freeStayChildrenAges": []
+        },
+        "__typename": "Block",
+        "finalPrice": {
+         "currency": "USD",
+         "amount": 619.502667729213,
+         "__typename": "Price"
+        },
+        "hasCrib": false,
+        "mealPlanIncluded": null,
+        "blockId": {
+         "policyGroupId": "413836109",
+         "occupancy": 2,
+         "bundleId": 0,
+         "mealPlanId": 0,
+         "__typename": "BlockId",
+         "packageId": "0",
+         "roomId": "1421078801"
+        }
+       }
+      ],
+      "mealPlanIncluded": null,
+      "isTpiExclusiveProperty": false,
+      "ribbon": null,
+      "priceDisplayInfoIrene": {
+       "averagePricePerNight": {
+        "amountUnformatted": 0.0,
+        "currency": "",
+        "amount": "",
+        "amountRounded": "",
+        "__typename": "PriceDisplayIrene"
+       },
+       "badges": [],
+       "displayPrice": {
+        "__typename": "PriceDisplayAggregatedIrene",
+        "amountPerStayHotelCurr": {
+         "__typename": "PriceDisplayIrene",
+         "amountUnformatted": 559.8,
+         "amountRounded": "€ 560",
+         "currency": "EUR",
+         "amount": "€ 559.80"
+        },
+        "amountPerStay": {
+         "amountUnformatted": 619.502667729213,
+         "currency": "USD",
+         "amount": "US$619.50",
+         "amountRounded": "US$620",
+         "__typename": "PriceDisplayIrene"
+        },
+        "copy": {
+         "__typename": "TranslationTag",
+         "translation": "Total"
+        }
+       },
+       "useRoundedAmount": true,
+       "__typename": "PriceDisplayInfoIrene",
+       "chargesInfo": {
+        "__typename": "TranslationTag",
+        "translation": "Includes taxes and fees"
+       },
+       "excludedCharges": {
+        "excludeChargesAggregated": {
+         "__typename": "PriceDisplayAggregatedIrene",
+         "copy": {
+          "translation": null,
+          "__typename": "TranslationTag"
+         },
+         "amountPerStay": {
+          "amountRounded": "",
+          "amount": "",
+          "currency": "",
+          "amountUnformatted": 0.0,
+          "__typename": "PriceDisplayIrene"
+         }
+        },
+        "__typename": "ExcludeChargesIrene",
+        "excludeChargesList": []
+       },
+       "rewards": {
+        "rewardsAggregated": {
+         "__typename": "PriceDisplayAggregatedIrene",
+         "amountPerStay": {
+          "amount": "",
+          "currency": "",
+          "amountRounded": "",
+          "amountUnformatted": 0.0,
+          "__typename": "PriceDisplayIrene"
+         },
+         "copy": {
+          "translation": null,
+          "__typename": "TranslationTag"
+         }
+        },
+        "rewardsList": [],
+        "__typename": "RewardsIrene"
+       },
+       "discounts": [],
+       "serverTranslations": [],
+       "taxExceptions": [],
+       "displayConfig": [
+        {
+         "__typename": "PriceDisplayConfigItemIrene",
+         "key": "use_nightly_prices",
+         "value": false
+        },
+        {
+         "value": false,
+         "key": "use_nightly_as_dominant",
+         "__typename": "PriceDisplayConfigItemIrene"
+        },
+        {
+         "key": "use_js_tracking",
+         "__typename": "PriceDisplayConfigItemIrene",
+         "value": true
+        }
+       ],
+       "priceBeforeDiscount": {
+        "copy": {
+         "__typename": "TranslationTag",
+         "translation": null
+        },
+        "amountPerStay": {
+         "__typename": "PriceDisplayIrene",
+         "amountUnformatted": 0.0,
+         "amount": "",
+         "currency": "",
+         "amountRounded": ""
+        },
+        "__typename": "PriceDisplayAggregatedIrene"
+       }
+      },
+      "topPhotos": [],
+      "recommendedDate": {
+       "checkin": "",
+       "__typename": "RecommendedDate",
+       "checkout": "",
+       "lengthOfStay": 0
+      },
+      "cardLabels": [],
+      "preferredCommissionBoostEnabled": false,
+      "visibilityBoosterEnabled": null,
+      "descriptionSummary": null,
+      "geniusInfo": null,
+      "persuasion": {
+       "showNativeAdLabel": false,
+       "highlighted": false,
+       "geniusRateAvailable": false,
+       "autoextended": false,
+       "preferredPlus": false,
+       "nativeAdId": null,
+       "nativeAdsCpc": null,
+       "preferred": false,
+       "__typename": "SearchResultPersuasion"
+      },
+      "nbWishlists": 0,
+      "propertySustainability": {
+       "__typename": "SrPropertySustainability",
+       "certifications": null,
+       "isSustainable": false
+      },
+      "showGeniusLoginMessage": false,
+      "location": {
+       "publicTransportDistanceDescription": null,
+       "beachWalkingTime": null,
+       "isCentrallyLocated": false,
+       "displayLocation": "Kalafatis",
+       "popularFreeDistrictName": null,
+       "skiLiftDistance": null,
+       "__typename": "SearchResultsPropertyLocation",
+       "isWithinBestLocationScoreArea": false,
+       "geoDistanceMeters": null,
+       "beachDistance": null,
+       "nearbyBeachNames": [],
+       "mainDistance": null
+      },
+      "isNewlyOpened": false,
+      "propertyUspBadges": [],
+      "description": null,
+      "sponsoredListingData": null,
+      "personalizedSummary": {
+       "summary": "",
+       "reviewsCount": 0,
+       "segment": "",
+       "languageCode": "",
+       "__typename": "PersonalizedReviewSummary"
+      },
+      "__typename": "SearchResultProperty",
+      "customBadges": {
+       "showSkiToDoor": false,
+       "showBhTravelCreditBadge": false,
+       "showOnlineCheckinBadge": null,
+       "__typename": "CustomBadges"
+      },
+      "displayName": {
+       "__typename": "TextWithTranslationTag",
+       "translationTag": {
+        "__typename": "TranslationTag",
+        "translation": null
+       },
+       "text": "Vasiliki's Sea View Villa Mykonos By SEM"
+      },
+      "soldOutInfo": {
+       "messages": [],
+       "alternativeDatesMessages": [],
+       "isSoldOut": false,
+       "__typename": "SoldOutInfo"
+      },
+      "showAdLabel": false,
+      "propertyTypeTagMatch": null,
+      "seoThemes": [],
+      "licenseDetails": null,
+      "personalizedPhotos": [],
+      "generatedPropertyTitle": "",
+      "isInGeniusRateSharingUfiVariant": false,
+      "basicPropertyData": {
+       "paymentConfig": {
+        "installments": null,
+        "__typename": "PaymentConfig"
+       },
+       "location": {
+        "__typename": "Location",
+        "city": "kalafati",
+        "countryCode": "gr",
+        "latitude": 37.4315014786325,
+        "longitude": 25.4161304523842,
+        "address": "Αγίου Δημητρίου"
+       },
+       "pageName": "vasilikis-sea-view-villa-mykonos",
+       "isClosed": false,
+       "reviewScore": {
+        "score": 6.1,
+        "totalScoreTextTag": {
+         "translation": "Review score",
+         "__typename": "TranslationTag"
+        },
+        "reviewCount": 8,
+        "secondaryScore": 0.0,
+        "showSecondaryScore": false,
+        "secondaryTextTag": {
+         "__typename": "TranslationTag",
+         "tag": null,
+         "translation": null
+        },
+        "showScore": true,
+        "__typename": "Reviews"
+       },
+       "id": 14210788,
+       "isTestProperty": false,
+       "photos": {
+        "__typename": "PropertyPhotos",
+        "main": {
+         "tags": [],
+         "highResJpegUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square600/700065745.jpg?k=3fe611963d1bc04074d14f06f47983fa77c5608347fdc47335fdc3b350e50342&o="
+         },
+         "lowResJpegUrl": {
+          "relativeUrl": "/xdata/images/hotel/square240/700065745.jpg?k=3fe611963d1bc04074d14f06f47983fa77c5608347fdc47335fdc3b350e50342&o=",
+          "__typename": "PhotoResource"
+         },
+         "lowResUrl": {
+          "relativeUrl": "/xdata/images/hotel/square240/700065745.webp?k=a592169462c72e0caf97a4dd83edd86ad5577eb060346f9d2e0de82f337e189f&o=",
+          "__typename": "PhotoResource"
+         },
+         "highResUrl": {
+          "__typename": "PhotoResource",
+          "relativeUrl": "/xdata/images/hotel/square600/700065745.webp?k=a592169462c72e0caf97a4dd83edd86ad5577eb060346f9d2e0de82f337e189f&o="
+         },
+         "__typename": "Photo"
+        }
+       },
+       "accommodationTypeId": 213,
+       "ufi": 900039837,
+       "starRating": {
+        "showAdditionalInfoIcon": false,
+        "symbol": "TILES",
+        "__typename": "StarRating",
+        "caption": {
+         "__typename": "TranslationTag",
+         "translation": "Awarded to home and apartment-like properties by Booking.com. These represent quality ratings based on factors like facilities, size, location, and service."
+        },
+        "tocLink": {
+         "translation": null,
+         "__typename": "TranslationTag"
+        },
+        "value": 3.0
+       },
+       "externalReviewScore": null,
+       "__typename": "BasicPropertyData"
+      },
+      "policies": {
+       "showPetsAllowedForFree": false,
+       "showFreeCancellation": true,
+       "showInstallmentAvailable": false,
+       "showNoPrepayment": false,
+       "enableJapaneseUsersSpecialCase": null,
+       "__typename": "Policies"
+      },
+      "acceptsWalletCredit": false,
+      "hostTraderLabel": "PRIVATE",
+      "relocationMode": null,
+      "nonMatchingFlexibleFilterOptions": [],
+      "propertyCribsAvailabilityLabel": null,
+      "bundleRatesAvailable": false
+     }
+    ]
+   }
+  }
+ }
+}

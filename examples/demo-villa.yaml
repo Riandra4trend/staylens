@@ -1,0 +1,91 @@
+# Example order form for `python -m staylens tours order --config-file examples/demo-villa.yaml`.
+#
+# Six true 360 panoramas (2:1 images) joined into a walk: arrows lead from room to room, the
+# scene list jumps anywhere. The images are CC0 panoramas by Greg Zaal from Poly Haven
+# (https://polyhaven.com), downloaded by the provisioner; a real order points at the owner's
+# own panoramas or photos instead (paths relative to --media, or https URLs).
+#
+# Angles are degrees: yaw 0 is the middle of the image and grows to the right (-180..180),
+# pitch 0 is the horizon and grows upwards.
+
+slug: demo-villa
+title: Demo Villa
+subtitle: A sample walk-through in six rooms
+description: >-
+  Sample tour that shows what a purchased StayLens tour looks like. The panoramas are
+  CC0 images by Greg Zaal from Poly Haven and do not show one real property.
+locale: en
+start_scene: lounge
+
+branding:
+  primary_color: "#0F766E"
+  accent_color: "#F59E0B"
+  background_color: "#0B1220"
+
+contact:
+  cta_label: About these panoramas
+  booking_url: https://polyhaven.com/hdris
+
+scenes:
+  - id: lounge
+    title: Lounge
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lythwood_lounge.jpg
+    initial_yaw: 45
+    links:
+      - {to: terrace, yaw: 60, pitch: -4, label: Terrace}
+      - {to: bedroom, yaw: -43, pitch: -4, label: Bedroom}
+      - {to: kitchen, yaw: -140, pitch: -6, label: Dining & kitchen}
+    hotspots:
+      - yaw: 100
+        pitch: -6
+        title: Wood-burning stove
+        text: Info markers like this one carry a title and a short text. Use them for the details a guest asks about.
+
+  - id: bedroom
+    title: Bedroom
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lythwood_room.jpg
+    initial_yaw: -165
+    links:
+      - {to: bathroom, yaw: -88, pitch: -5, label: Bathroom}
+      - {to: lounge, yaw: -117, pitch: -5, label: Lounge}
+    hotspots:
+      - {yaw: 25, pitch: 0, title: Garden view}
+
+  - id: bathroom
+    title: Bathroom
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/bathroom.jpg
+    initial_yaw: -45
+    links:
+      - {to: bedroom, yaw: 78, pitch: -6, label: Bedroom}
+
+  - id: kitchen
+    title: Dining & kitchen
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kiara_interior.jpg
+    initial_yaw: -30
+    links:
+      - {to: lounge, yaw: -105, pitch: -5, label: Lounge}
+      - {to: pool, yaw: -48, pitch: -6, label: Pool}
+
+  - id: terrace
+    title: Terrace
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lythwood_terrace.jpg
+    initial_yaw: 30
+    links:
+      - {to: lounge, yaw: 12, pitch: -2, label: Lounge}
+      - {to: pool, yaw: -100, pitch: -4, label: Pool}
+    hotspots:
+      - {yaw: 80, pitch: -12, title: Breakfast table}
+
+  - id: pool
+    title: Pool
+    kind: equirect
+    source: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/pool.jpg
+    initial_yaw: 60
+    links:
+      - {to: terrace, yaw: 150, pitch: 0, label: Terrace}
+      - {to: kitchen, yaw: -105, pitch: -2, label: Dining & kitchen}

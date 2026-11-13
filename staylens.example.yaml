@@ -1,0 +1,87 @@
+# StayLens configuration. Copy to staylens.yaml (git-ignored): `python -m staylens init`.
+# Only the settings you are likely to change are listed; every key and its default is in
+# src/staylens/config.py. Secrets are never written here: each provider names the environment
+# variable that holds its key.
+
+paths:
+  workspace: workspace            # leads, media, previews, tours and staylens.db live here
+
+# Who the outreach comes from. Every email and preview page shows these, so they must be real.
+# Sending is refused while company_name, sender_name, email_from or postal_address is empty.
+sender:
+  company_name: ""
+  sender_name: ""
+  email_from: ""                  # an address on a domain with SPF, DKIM and DMARC set up
+  reply_to: ""                    # where replies and opt-outs arrive; default email_from
+  postal_address: ""              # physical mailing address (required by CAN-SPAM)
+  website: ""
+
+offers:
+  video:
+    name: Overview video
+    price: 200
+    currency: USD
+  tour:
+    name: Virtual tour
+    price: 300
+    currency: USD
+
+outreach:
+  require_approval: true          # only messages a person approved are sent
+  daily_limit: 20                 # emails per rolling 24 hours; 0 stops all sending
+  per_domain_daily_limit: 1
+  min_delay_s: 45
+  max_delay_s: 120
+  send_window_start: 9            # recipient's local time
+  send_window_end: 17
+  preview_ttl_days: 21            # preview pages are removed after this
+  min_tier: B                     # lowest lead tier that gets media and a draft
+  # Your own legal assessment per country, replacing the built-in level
+  # (standard | caution | consent). Read docs/COMPLIANCE.md first.
+  market_overrides: {}
+
+mail:
+  provider: log                   # log (writes .eml to workspace/outbox) | resend | cloudflare | smtp
+  resend_api_key_env: RESEND_API_KEY
+  cloudflare_account_id: ""
+  cloudflare_api_token_env: CLOUDFLARE_API_TOKEN
+
+# One Cloudflare Worker serves previews (view.<base_domain>/<token>/) and purchased tours
+# (<slug>.<base_domain>). Sign in once with `python -m staylens edge login`, choosing the
+# account that owns the zone. See docs/HOSTING.md for the two modes.
+hosting:
+  base_domain: ""                 # e.g. example.com
+  previews_label: view
+  mode: custom_domain             # custom_domain | wildcard
+  worker_name: staylens-edge
+  account_id: ""                  # optional pin: refuse to deploy unless the zone is in this account
+  login: project                  # project = a sign-in of its own | global = the machine-wide wrangler login
+
+# Each purchased tour gets a private repository <owner>/<repo_prefix><slug>.
+github:
+  owner: ""                       # empty = the account `gh` is signed in to (personal accounts only)
+  repo_prefix: staylens-tour-
+
+reasoning:
+  backend: auto                   # auto | claude-code | command | template (no LLM)
+  claude_code:
+    model: sonnet
+  vision: true                    # let the reasoner look at a contact sheet of the photos
+  max_calls_per_run: 60
+
+fetch:
+  min_interval_s: 2.0             # minimum gap between requests to one host
+  browser:
+    channel: chrome               # chrome | msedge | chromium
+    headless: false               # Agoda's result list stays empty in headless Chrome
+  skyscraper:                     # optional rendered-page backend for sites that block plain requests
+    enabled: false
+    base_url: http://localhost:3002
+    api_key_env: SKYSCRAPER_API_KEY
+
+video:
+  aspects: ["16:9", "9:16"]
+  teaser_shots: 5
+  full_shots: 12
+  watermark_text: PREVIEW
+  music: null                     # path to a track you hold a licence for

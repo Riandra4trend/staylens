@@ -1,0 +1,1837 @@
+{
+ "hotelId": 86198830,
+ "culture": "en-us",
+ "hotelInfo": {
+  "name": "Kono Villas & Resort",
+  "hotelsCountSameCity": 32908,
+  "isShowSeeAllSimilarProperties": true,
+  "isSingleRoom": false,
+  "isNHA": true,
+  "englishName": "Kono Villas & Resort",
+  "isGetQuestionEnabled": true,
+  "isContactHostActive": true,
+  "shouldShowAccommodationTypeLabel": true,
+  "accommodationType": "Villa",
+  "isAgMse": false,
+  "awardsAndAccolades": {
+   "text": "Awards and Accolades\n",
+   "advanceGuaranteeProgram": {
+    "logoSimple": "https://cdn6.agoda.net/images/MIN-11586/default/agoda_preferred_logo_simp.png",
+    "logo": "https://cdn6.agoda.net/images/MIN-11586/default/agoda_preferred_logo.png",
+    "programText": "Agoda Preferred Property",
+    "description": "Agoda Preferred recommends trusted and verified properties that have a long-standing relationship with Agoda and meet certain criteria."
+   }
+  },
+  "engagement": {
+   "peopleLooking": "",
+   "todayBooking": "Booked twice today",
+   "hasBookingHistory": false
+  },
+  "starRating": {
+   "tooltip": "Star ratings are based on amenities, guest ratings, and room size, among other factors.",
+   "icon": "ficon-star-5",
+   "iconColor": "orange-yellow",
+   "value": 5.0
+  },
+  "address": {
+   "countryId": 192,
+   "full": "Jl. Goa Gong, Ungasan, Kec. Kuta Sel., Kabupaten Badung, Bali, Kono Villas & Resort, Uluwatu, Bali, Indonesia, 80361",
+   "cityName": "Bali",
+   "cityId": 17193,
+   "countryName": "Indonesia",
+   "areaName": "Uluwatu",
+   "address": "Jl. Goa Gong, Ungasan, Kec. Kuta Sel., Kabupaten Badung, Bali",
+   "postalCode": "80361"
+  },
+  "supplierId": 332,
+  "hasHostExperience": true,
+  "isContainBookOnRequest": false,
+  "genericBadge": {
+   "badgeId": 0
+  }
+ },
+ "aboutHotel": {
+  "hotelDesc": {
+   "overview": "<b><b>Kono Villas &amp; Resort</b></b><br><br>Enjoy all that <b>Kono Villas &amp; Resort</b> has to offer! Free internet access provided within the private villa keeps you connected throughout your stay. Exploring Bali is made even more convenient with the taxi and car hire services available at the private villa. For guests arriving by car, parking is provided free of charge.<br>Always get the assistance you need with front desk services including concierge service, luggage storage and safety deposit boxes. For longer stays or whenever you need it, the dry cleaning service and laundry service keep your favorite travel outfits clean and available. Feel like doing nothing? Available services like room service and daily housekeeping let you get the most out of your time at the <b>Kono Villas &amp; Resort</b>. For health reasons, smoking is not permitted anywhere inside the private villa. For guests who would like to smoke, the designated smoking areas are available. All guestrooms at <b>Kono Villas &amp; Resort</b> provide guests with a range of amenities to ensure a restful night. Enjoy your stay even more at the private villa, knowing that some selected rooms include linen service and air conditioning. Some rooms at <b>Kono Villas &amp; Resort</b> are available with design features like a balcony or terrace. For a bit of entertainment, guests will find television available in some selected rooms. Don't worry about being thirsty as a refrigerator, a coffee or tea maker, instant coffee and instant tea are provided in some guestrooms. Bathroom amenities&nbsp;are just as important as others, and&nbsp;at the private villa you'll find a hair dryer, toiletries, bathrobes and towels available in some guest bathrooms.<br><br><br><b>Dining and things to do</b><br><br>A great night out couldn't be easier! Enjoy a fun evening without traveling outside at the bar.<br>Fill your days with the array of activities and facilities offered at <b>Kono Villas &amp; Resort</b>. A relaxing end to every day is possible with a visit to the massage and spa.<br>At <b>Kono Villas &amp; Resort</b>, every effort is made to make guests feel comfortable. Enjoy your favorite drink in your swimsuit at the private villa's poolside bar.<br>",
+   "snippet": "",
+   "hotelFormerName": ""
+  },
+  "usefulInfoGroups": [
+   {
+    "id": 1,
+    "name": "Check-in/Check-out",
+    "items": [
+     {
+      "id": 8,
+      "title": "Check-in from",
+      "description": "15:00",
+      "fontIcon": "ficon-express-check-in-check-out"
+     },
+     {
+      "id": 9,
+      "title": "Check-out until",
+      "description": "12:00",
+      "fontIcon": "ficon-express-check-in-check-out"
+     },
+     {
+      "id": 38,
+      "title": "Reception open until",
+      "description": "23:00",
+      "fontIcon": "ficon-24hour-frontdesk"
+     },
+     {
+      "id": 44,
+      "title": "Check-out from",
+      "description": "11:00",
+      "fontIcon": "ficon-express-check-in-check-out"
+     },
+     {
+      "id": 45,
+      "title": "Check-in until",
+      "description": "21:00",
+      "fontIcon": "ficon-express-check-in-check-out"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Getting around",
+    "items": [
+     {
+      "id": 32,
+      "title": "Airport transfer fee",
+      "description": "350000 IDR",
+      "fontIcon": "ficon-airport-transfer"
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "name": "The property",
+    "items": [
+     {
+      "id": 46,
+      "title": "License Id / Local Tax ID/ Entity Name",
+      "description": "KONO Resort, 1BR4A, 1BR4B, 2BR1C, 2BR2A, 2BR3B, 2BR3A, 2BR2B, 2BR1A1B, 2BR3C",
+      "fontIcon": "ficon-tax-id"
+     }
+    ]
+   }
+  ],
+  "featureGroups": [
+   {
+    "feature": [
+     {
+      "name": "English",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-flag-gb",
+      "order": 1,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 151,
+      "featureTags": [],
+      "isFontIcon": false,
+      "formattedIconCss": "flag-18-gb"
+     },
+     {
+      "name": "Indonesian",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-flag-id",
+      "order": 21,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 169,
+      "featureTags": [],
+      "isFontIcon": false,
+      "formattedIconCss": "flag-18-id"
+     }
+    ],
+    "id": 12,
+    "name": "Languages spoken",
+    "order": 1,
+    "symbol": "global"
+   },
+   {
+    "feature": [
+     {
+      "name": "Free Wi-Fi in all rooms!",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-wifi",
+      "order": 38,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 109,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-wifi"
+     },
+     {
+      "name": "Internet",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-internet",
+      "order": 0,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 90,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-internet"
+     },
+     {
+      "name": "Internet services",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 264,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2578,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Wi-Fi in public areas",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-wifi-in-public-areas",
+      "order": 122,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 79,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-wifi-in-public-areas"
+     }
+    ],
+    "id": 41,
+    "name": "Internet access",
+    "order": 2,
+    "symbol": "wifi"
+   },
+   {
+    "feature": [
+     {
+      "name": "Garden",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-garden",
+      "order": 103,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 68,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-garden"
+     },
+     {
+      "name": "Massage",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-massage",
+      "order": 93,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 51,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-massage"
+     },
+     {
+      "name": "Private bath",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 121,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2551,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Public bath",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 122,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2552,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Spa",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-spa-sauna",
+      "order": 92,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 61,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-spa-sauna"
+     },
+     {
+      "name": "Spa/sauna",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-spa-sauna",
+      "order": 0,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 91,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-spa-sauna"
+     }
+    ],
+    "id": 40,
+    "name": "Things to do, ways to relax",
+    "order": 4,
+    "symbol": "private-pool"
+   },
+   {
+    "feature": [
+     {
+      "name": "A la carte breakfast",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 183,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2413,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Alcohol",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 265,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2579,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Alternative meal arrangement",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 250,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2534,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Bar",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-mini-bar",
+      "order": 139,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 7,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-mini-bar"
+     },
+     {
+      "name": "Grocery delivery",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-grocery-deliveries",
+      "order": 108,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 244,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-grocery-deliveries"
+     },
+     {
+      "name": "Poolside bar",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-poolside-bar",
+      "order": 138,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 67,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-poolside-bar"
+     },
+     {
+      "name": "Room service",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-room-service",
+      "order": 125,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 12,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-room-service"
+     }
+    ],
+    "id": 44,
+    "name": "Dining, drinking, and snacking",
+    "order": 5,
+    "symbol": "restaurant"
+   },
+   {
+    "feature": [
+     {
+      "name": "Air conditioning in public area",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 261,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2575,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Concierge",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-concierge",
+      "order": 137,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 23,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-concierge"
+     },
+     {
+      "name": "Daily housekeeping",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-daily-housekeeping",
+      "order": 105,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 240,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-daily-housekeeping"
+     },
+     {
+      "name": "Dry cleaning",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-dryer",
+      "order": 135,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 118,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-dryer"
+     },
+     {
+      "name": "Food delivery",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 93,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2374,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Invoice provided",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 260,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2574,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Ironing service",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 253,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2537,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Laundry service",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-laundry-service",
+      "order": 134,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 8,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-laundry-service"
+     },
+     {
+      "name": "Luggage storage",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-luggage-storage",
+      "order": 121,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 124,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-luggage-storage"
+     },
+     {
+      "name": "Safety deposit boxes",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-lockers",
+      "order": 142,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 13,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-lockers"
+     },
+     {
+      "name": "Smoke-free property",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-non-smoking",
+      "order": 173,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 364,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-non-smoking"
+     },
+     {
+      "name": "Smoking area",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-smoking-area",
+      "order": 150,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 83,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-smoking-area"
+     },
+     {
+      "name": "Terrace",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 258,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2572,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     }
+    ],
+    "id": 38,
+    "name": "Services and conveniences",
+    "order": 6,
+    "symbol": "room-service"
+   },
+   {
+    "feature": [
+     {
+      "name": "Babysitting service",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-babysitting",
+      "order": 127,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 19,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-babysitting"
+     },
+     {
+      "name": "Family/child friendly",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-family-room",
+      "order": 0,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 89,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-family-room"
+     },
+     {
+      "name": "Kids meal",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 10,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2529,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     }
+    ],
+    "id": 43,
+    "name": "For the kids",
+    "order": 7,
+    "symbol": "children-playground"
+   },
+   {
+    "feature": [
+     {
+      "name": "CCTV in common areas",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 256,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2540,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "CCTV outside property",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 255,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2539,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Check-in/out [express]",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-express-check-in-check-out",
+      "order": 120,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 119,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-express-check-in-check-out"
+     },
+     {
+      "name": "Check-in/out [private]",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-express-check-in-check-out",
+      "order": 113,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 251,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-express-check-in-check-out"
+     },
+     {
+      "name": "Entire home",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 312,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2742,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Exterior corridor",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 92,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2372,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Fire extinguisher",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 259,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2573,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Non-smoking rooms",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 263,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2577,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Pets allowed",
+      "available": false,
+      "emphasis": false,
+      "iconCss": "ficon-pets-allowed",
+      "order": 141,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 24,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-pets-allowed"
+     },
+     {
+      "name": "Safety/security feature",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 246,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2530,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Security [24-hour]",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-24hour-security",
+      "order": 100,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 235,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-24hour-security"
+     },
+     {
+      "name": "Smoke alarms",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 257,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2541,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     },
+     {
+      "name": "Soundproof rooms",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-confirmation-instant",
+      "order": 252,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 2536,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-confirmation-instant"
+     }
+    ],
+    "id": 37,
+    "name": "Access",
+    "order": 8,
+    "symbol": "number-of-rooms"
+   },
+   {
+    "feature": [
+     {
+      "name": "Car park [free of charge]",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-car-park-free-charge",
+      "order": 166,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 357,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-car-park-free-charge"
+     },
+     {
+      "name": "Rental car ",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-car-hire",
+      "order": 130,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 123,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-car-hire"
+     },
+     {
+      "name": "Taxi service",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-taxi-service",
+      "order": 114,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 252,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-taxi-service"
+     }
+    ],
+    "id": 39,
+    "name": "Getting around",
+    "order": 9,
+    "symbol": "car-hire"
+   },
+   {
+    "feature": [
+     {
+      "name": "Air conditioning",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-air-conditioning",
+      "order": 114,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 25,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-air-conditioning"
+     },
+     {
+      "name": "Balcony/terrace",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-balcony-terrace",
+      "order": 119,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 43,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-balcony-terrace"
+     },
+     {
+      "name": "Bathrobes",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-bathrobes",
+      "order": 160,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 26,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-bathrobes"
+     },
+     {
+      "name": "Desk",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-desk",
+      "order": 12,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 29,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-desk"
+     },
+     {
+      "name": "Fire extinguisher",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-fire-extinguisher",
+      "order": 165,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 280,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-fire-extinguisher"
+     },
+     {
+      "name": "Free bottled water",
+      "available": false,
+      "emphasis": false,
+      "iconCss": "ficon-complimentary-bottled-water",
+      "order": 158,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 49,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-complimentary-bottled-water"
+     },
+     {
+      "name": "Hair dryer",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-hair-dryer ",
+      "order": 147,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 30,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-hair-dryer"
+     },
+     {
+      "name": "In-room safe box",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-in-room-safe",
+      "order": 139,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 34,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-in-room-safe"
+     },
+     {
+      "name": "Non-smoking",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-non-smoking-room",
+      "order": 113,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 15,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-non-smoking-room"
+     },
+     {
+      "name": "Private bathroom",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-Bathroom",
+      "order": 338,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 338,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-Bathroom"
+     },
+     {
+      "name": "Shower",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-shower",
+      "order": 144,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 38,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-shower"
+     },
+     {
+      "name": "Smoke detector",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-smoke-detector",
+      "order": 97,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 277,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-smoke-detector"
+     },
+     {
+      "name": "Toiletries",
+      "available": true,
+      "emphasis": false,
+      "iconCss": "ficon-toiletries",
+      "order": 142,
+      "image": {
+       "typeId": 0,
+       "sizeTypeToLocation": {},
+       "providerID": 0,
+       "groupEntityId": 0,
+       "hasImages": false,
+       "coverImageUrl": "",
+       "featureImageUrl": ""
+      },
+      "id": 141,
+      "featureTags": [],
+      "isFontIcon": true,
+      "formattedIconCss": "ficon-toiletries"
+     }
+    ],
+    "id": 66094,
+    "name": "Available in all rooms",
+    "order": 22,
+    "symbol": "room-promotion"
+   }
+  ],
+  "hotelName": "Kono Villas & Resort",
+  "hostProfile": {
+   "displayName": "Kono Villas",
+   "joinedDate": "March 2026",
+   "responseTime": "",
+   "rawResponseRate": 0.0,
+   "averageReviewScore": 8.130232558139534,
+   "reviewsCount": 43,
+   "location": "Badung, Indonesia",
+   "avatarColorIndex": 4,
+   "propertiesCount": "1",
+   "effectiveLevel": "",
+   "showFastResponse": false,
+   "properties": [
+    {
+     "id": 86198830,
+     "bookings": 170,
+     "reviewCount": 43,
+     "reviewAvg": 8.130232558139534
+    }
+   ],
+   "verified": false
+  },
+  "nhaSummary": {
+   "hostType": 1
+  }
+ },
+ "mosaicInitData": {
+  "images": [
+   {
+    "id": "195893601",
+    "title": "",
+    "location": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/hotelImages/86198830/0/75fa99c2aa8049efd48b4ed46d1db884.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Facilities",
+    "groupId": "facility",
+    "groupEntityId": 0,
+    "orderIndex": 0,
+    "isRoomImage": false,
+    "providerId": 332,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127392",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991347.jpg?k=0971d7b47946b8f0031769d29993d9e27d21ac4b3698d0d1928aaff61aa08998&o=",
+    "group": "Room photos",
+    "groupId": "room",
+    "groupEntityId": 0,
+    "orderIndex": 1,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "195883065",
+    "title": "Two Bed Ocean View Suite with Infinity Pool",
+    "location": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/hotelImages/86198830/1345306335/bed1f8259d42c6f7a856e4752509b651.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Room photos",
+    "groupId": "room",
+    "groupEntityId": 0,
+    "orderIndex": 2,
+    "isRoomImage": true,
+    "providerId": 332,
+    "isLocationHd": true
+   },
+   {
+    "id": "195892887",
+    "title": "",
+    "location": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/hotelImages/86198830/0/c310e92af598b1fd3369ab2e5752c7e5.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Room photos",
+    "groupId": "room",
+    "groupEntityId": 0,
+    "orderIndex": 3,
+    "isRoomImage": false,
+    "providerId": 332,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127422",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823993868.jpg?k=052f8d6ed3f41727eab485f5c4cbc2ab27cb5745ae4c473fa7f14cb15500b30e&o=",
+    "group": "Room photos",
+    "groupId": "room",
+    "groupEntityId": 0,
+    "orderIndex": 4,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "195888416",
+    "title": "One Bedroom Deluxe Villa with Private Pool",
+    "location": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/hotelImages/86198830/1362320515/84268472347e33493da13c377b3b367a.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Room photos",
+    "groupId": "room",
+    "groupEntityId": 0,
+    "orderIndex": 5,
+    "isRoomImage": true,
+    "providerId": 332,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127411",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991239.jpg?k=7d4ecc597446d55eb442e052a5deede77b93cd1c00f700fc878d72cfba4ec9ae&o=",
+    "group": "Facilities",
+    "groupId": "facility",
+    "groupEntityId": 0,
+    "orderIndex": 10,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127396",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823991282.jpg?k=39c41d9d4c81f6aba83a7f86bec4d59488515111e08ec4845ee8c187ebd1e665&o=",
+    "group": "Facilities",
+    "groupId": "facility",
+    "groupEntityId": 0,
+    "orderIndex": 11,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127391",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986783.jpg?k=dbf3bde863093be5dfe08d9267185730ad9f86bccec44395170889dd78ebbb7d&o=",
+    "group": "Facilities",
+    "groupId": "facility",
+    "groupEntityId": 0,
+    "orderIndex": 14,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "195892945",
+    "title": "",
+    "location": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/hotelImages/86198830/0/cbaa91f01b9813815c9acf971fb518a4.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Dining",
+    "groupId": "dining",
+    "groupEntityId": 0,
+    "orderIndex": 22,
+    "isRoomImage": false,
+    "providerId": 332,
+    "isLocationHd": true
+   },
+   {
+    "id": "1675982989",
+    "title": "Exterior view",
+    "location": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/property/86198830/0/d6301dc7b0e7585af96022814a626b1b.jpeg?ce=3&s=196x196&ar=1x1",
+    "group": "Property views",
+    "groupId": "property",
+    "groupEntityId": 0,
+    "orderIndex": 26,
+    "isRoomImage": false,
+    "providerId": 28706,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127406",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823994105.jpg?k=946b6bd316c018c34664bddbf9e4e05fc2596b653175445fc51bfb16ed52e5b0&o=",
+    "group": "Other",
+    "groupId": "other",
+    "groupEntityId": 0,
+    "orderIndex": 42,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127395",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823982390.jpg?k=f2904ec95d5838226d7bf0e58a9afbd036b44e3a2492a3ca9571f97a57e3c661&o=",
+    "group": "Property views",
+    "groupId": "property",
+    "groupEntityId": 0,
+    "orderIndex": 43,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1273127403",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/823986773.jpg?k=5a10dcd39da59dd4c25f90939f10f85417c6b33fc1ea67f4d0ca5157e1efd127&o=",
+    "group": "Other",
+    "groupId": "other",
+    "groupEntityId": 0,
+    "orderIndex": 62,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1181078753",
+    "title": "Exterior view",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/807306893.jpg?k=3de41a86c63cba286d796e3b50936aa078701d8657032c813a17201200fe8ca4&o=",
+    "group": "Property views",
+    "groupId": "property",
+    "groupEntityId": 0,
+    "orderIndex": 113,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "1238060946",
+    "title": "",
+    "location": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o=",
+    "locationMediumRectangle": "//q-xx.bstatic.com/xdata/images/hotel/max1024x768/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o=",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//q-xx.bstatic.com/xdata/images/hotel/max300/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o=",
+    "locationWithSquareSize2X": "//q-xx.bstatic.com/xdata/images/hotel/max300/794461994.jpg?k=1d4055d6be03cb74d9d5ebfb4851f848176c38f117f71f07d8cf5feb4c60b54b&o=",
+    "group": "Dining",
+    "groupId": "dining",
+    "groupEntityId": 0,
+    "orderIndex": 124,
+    "isRoomImage": false,
+    "providerId": 3038,
+    "isLocationHd": true
+   },
+   {
+    "id": "0",
+    "title": "Jimbaran Beach - 3.41 km from property",
+    "location": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/geo/poi/26380/27c78c02ded592b082e40022bcba1f61.jpg?ce=0&s=196x196&ar=1x1",
+    "group": "Nearby attraction",
+    "groupId": "nearby",
+    "groupEntityId": 0,
+    "orderIndex": 128,
+    "isRoomImage": false,
+    "providerId": 999979,
+    "isLocationHd": true
+   },
+   {
+    "id": "0",
+    "title": "Pandawa Beach - 3.95 km from property",
+    "location": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=1024x768",
+    "locationMediumRectangle": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=512x384",
+    "locationWithWideSize": "",
+    "locationWithSquareSize": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=98x98&ar=1x1",
+    "locationWithSquareSize2X": "//pix8.agoda.net/geo/poi/141494/0f2ed45eea2db62dd0f1c9201aee6c79.jpg?ce=0&s=196x196&ar=1x1",
+    "group": "Nearby attraction",
+    "groupId": "nearby",
+    "groupEntityId": 0,
+    "orderIndex": 129,
+    "isRoomImage": false,
+    "providerId": 999979,
+    "isLocationHd": true
+   }
+  ],
+  "imageCategories": [
+   {
+    "categoryId": "room",
+    "category": "Room photos",
+    "count": 47
+   },
+   {
+    "categoryId": "property",
+    "category": "Property views",
+    "count": 20
+   },
+   {
+    "categoryId": "facility",
+    "category": "Facilities",
+    "count": 54
+   },
+   {
+    "categoryId": "dining",
+    "category": "Dining",
+    "count": 2
+   },
+   {
+    "categoryId": "nearby",
+    "category": "Nearby attraction",
+    "count": 2
+   },
+   {
+    "categoryId": "other",
+    "category": "Other",
+    "count": 5
+   }
+  ]
+ },
+ "reviews": {
+  "scoreText": "Excellent",
+  "score": "8.7",
+  "reviewsCount": 168
+ },
+ "mapParams": {
+  "latlng": [
+   -8.8098345,
+   115.17709
+  ]
+ }
+}
