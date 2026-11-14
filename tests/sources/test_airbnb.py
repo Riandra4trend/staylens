@@ -26,6 +26,7 @@ from staylens.sources.airbnb import (
     decode_listing_id,
     embedded_payload,
     html_to_text,
+    listing_id_in_url,
     matches_query,
     nightly_price,
     parse_detail,
@@ -35,7 +36,7 @@ from staylens.sources.airbnb import (
     photo_variant,
     property_type_for,
 )
-from staylens.sources.base import SourceContext
+from staylens.sources.base import SourceContext, listing_for_url
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "airbnb"
 CURSOR_2 = "eyJzZWN0aW9uX29mZnNldCI6MCwiaXRlbXNfb2Zmc2V0IjoxOCwidmVyc2lvbiI6MX0="
@@ -304,6 +305,41 @@ def test_parse_rating(label: str | None, expected: tuple[float | None, int | Non
 )
 def test_decode_listing_id(node_id: object, expected: str | None) -> None:
     assert decode_listing_id(node_id) == expected
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://www.airbnb.co.id/rooms/48024346?source_impression_id=p3_1794671409", "48024346"),
+        ("https://airbnb.com/rooms/35561050", "35561050"),
+        ("https://fr.airbnb.ca/rooms/35561050/", "35561050"),
+        ("https://www.airbnb.com.au/rooms/plus/35561050?adults=2", "35561050"),
+        ("https://WWW.AIRBNB.CO.UK/rooms/35561050/photos", "35561050"),
+        (" http://www.airbnb.com/rooms/1612832938807894374 ", "1612832938807894374"),
+        ("https://www.airbnb.com/rooms/abc", None),
+        ("https://www.airbnb.com/experiences/35561050", None),
+        ("https://www.airbnb.com/rooms/35561050abc", None),
+        ("https://evil-airbnb.com/rooms/35561050", None),
+        ("https://www.airbnb.com.example.net/rooms/35561050", None),
+        ("https://airbnb.evil.example/rooms/35561050", None),
+        ("ftp://www.airbnb.com/rooms/35561050", None),
+        ("https://www.agoda.com/villa-kayu/hotel/bali-id.html", None),
+    ],
+)
+def test_listing_id_in_url(url: str, expected: str | None) -> None:
+    assert listing_id_in_url(url) == expected
+
+
+def test_a_room_address_becomes_a_listing_on_the_canonical_page() -> None:
+    listing = listing_for_url("https://www.airbnb.co.id/rooms/48024346?source_impression_id=p3")
+
+    assert listing is not None
+    assert (listing.lead_id, listing.url) == (
+        "airbnb:48024346",
+        "https://www.airbnb.com/rooms/48024346",
+    )
+    assert listing.detail_fetched is False
+    assert listing_for_url("https://www.booking.com/hotel/id/villa-kayu.html") is None
 
 
 @pytest.mark.parametrize(

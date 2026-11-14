@@ -102,6 +102,7 @@ Always start it as `python -m staylens` (console-script `.exe` shims are blocked
 # 1. Find leads
 & $py -m staylens discover agoda -l "Seminyak, Bali" -t villa -n 40
 & $py -m staylens discover maps --region uae -k "luxury villa rental" -n 30
+& $py -m staylens add "https://www.airbnb.com/rooms/48024346"   # one listing by its address
 & $py -m staylens leads list --tier B
 
 # 2. Complete them and build the pitch
@@ -117,7 +118,7 @@ Always start it as `python -m staylens` (console-script `.exe` shims are blocked
 & $py -m staylens outreach assist           # contact forms and listing inboxes, by hand
 
 # 4. An owner bought the tour
-& $py -m staylens tours order --lead agoda:281425 --slug villa-kayu-raja `
+& $py -m staylens tours order --lead agoda:281425 --slug villa-kayu-raja --title "Villa Kayu Raja" `
     --owner-name "Made" --owner-email made@villakayuraja.example
 & $py -m staylens tours form                # or fill in the form at http://127.0.0.1:8765
 ```
@@ -193,13 +194,14 @@ Try it with the bundled sample (six CC0 panoramas from Poly Haven):
 |---|---|
 | `init`, `doctor [--probe]` | Write the config; check tools, sign-ins and settings |
 | `discover SOURCE` | Find leads (`-l` location or `-r` region, `-t` type, `-k` keywords, `-n` limit, `--min-price`, `--min-stars`) |
+| `add URL` | One Airbnb listing by its page address, listing page read (Agoda and Booking addresses carry no property id: use `discover`) |
 | `leads list`, `leads show ID` | Leads best first; everything known about one |
 | `enrich`, `media`, `publish` | The three steps between a lead and a pitch; each takes lead ids or picks the best ready ones |
 | `outreach draft / list / show / edit / approve / reject` | Write and review messages |
 | `outreach send`, `outreach assist` | Send approved emails; hand-send the other channels |
 | `outreach consent / optout / mark` | Record an opt-in, an opt-out, a reply or a sale |
 | `suppress add / remove / list` | The do-not-contact list |
-| `tours order / form / provision / status / list / remove` | Sell, deliver and manage tours |
+| `tours order / form / provision / status / list / remove` | Sell, deliver and manage tours (`tours order --lead ID --slug S --title NAME`: the name the owner uses instead of the listing's title) |
 | `edge login / deploy / status` | The Cloudflare Worker |
 | `report` | `workspace\reports\review.html`: leads, films, drafts and the commands to act on them |
 | `run SOURCE -l PLACE` | Discover to draft in one go |

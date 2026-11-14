@@ -165,6 +165,23 @@ def listing_url(listing_id: str) -> str:
     return f"{BASE_URL}/rooms/{listing_id}"
 
 
+# Any of Airbnb's country sites: airbnb.com, www.airbnb.co.id, fr.airbnb.ca, airbnb.com.au.
+_SITE_HOST = re.compile(r"^(?:[a-z0-9-]+\.)?airbnb(?:\.[a-z]{2,3}){1,2}$")
+_ROOM_PATH = re.compile(r"^/rooms/(?:plus/)?(\d+)(?:/|$)")
+
+
+def listing_id_in_url(url: str) -> str | None:
+    """The listing id in a room page address on any Airbnb country site, whatever query it
+    carries (``https://www.airbnb.co.id/rooms/48024346?source_impression_id=...``)."""
+    parts = urlsplit(url.strip())
+    if parts.scheme not in ("http", "https") or not _SITE_HOST.fullmatch(
+        (parts.hostname or "").lower()
+    ):
+        return None
+    match = _ROOM_PATH.match(parts.path)
+    return match.group(1) if match else None
+
+
 def parse_money(text: Any) -> float | None:
     """Amount in a displayed price, whichever separator convention the locale uses
     (``$3,628``, ``$1,813.75``, ``1.813,75 €``). A last group of exactly three digits is a
@@ -670,3 +687,15 @@ class AirbnbSource(Source):
             page.close()
         ctx.save_raw(f"detail_{listing.source_id}.json", payload)
         return parse_detail(payload, listing)
+
+    def listing_for_url(self, url: str) -> Listing | None:
+        listing_id = listing_id_in_url(url)
+        if listing_id is None:
+            return None
+        # The name stands in until the detail page gives the listing's title.
+        return Listing(
+            source="airbnb",
+            source_id=listing_id,
+            url=listing_url(listing_id),
+            name=f"Airbnb listing {listing_id}",
+        )

@@ -56,6 +56,12 @@ class Source(ABC):
         """The same listing with its detail page read: photos, description, amenities and any
         contact data the page shows. Sets ``detail_fetched``."""
 
+    def listing_for_url(self, url: str) -> Listing | None:
+        """The listing behind one property page address of this site, with only its id and
+        canonical address known (``detail`` reads the rest). None when ``url`` is not such a
+        page, or when the site's addresses do not carry the id its pages are checked against."""
+        return None
+
 
 @runtime_checkable
 class PlaceFinder(Protocol):
@@ -87,3 +93,12 @@ def get_source(name: str) -> Source:
     source = getattr(importlib.import_module(module_name), class_name)()
     assert isinstance(source, Source)
     return source
+
+
+def listing_for_url(url: str) -> Listing | None:
+    """The listing behind ``url`` according to the first source that recognises it."""
+    for name in _REGISTRY:
+        listing = get_source(name).listing_for_url(url)
+        if listing is not None:
+            return listing
+    return None

@@ -11,9 +11,12 @@ pages. ``demo`` is deliberately not reserved: the studio's showcase tour lives t
 
 DNS is queried over HTTPS (Cloudflare's JSON API) instead of the local resolver: the answer is
 what the public internet sees, unaffected by the workstation's resolver cache or split DNS.
+The checks that a tour or preview is online connect the same way (``PublicDnsTransport``).
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 import httpx
 
@@ -36,6 +39,7 @@ RESERVED_SLUGS = frozenset(
 DOH_URL = "https://cloudflare-dns.com/dns-query"
 DOH_RECORD_TYPES = ("A", "AAAA", "CNAME")
 _DNS_NOERROR, _DNS_NXDOMAIN = 0, 3
+_DNS_TYPE_A = 1
 
 
 def validate_slug(
@@ -79,39 +83,93 @@ def previews_hostname(cfg: AppConfig) -> str:
     return f"{cfg.hosting.previews_label.strip().lower()}.{base_domain(cfg)}"
 
 
-def dns_has_records(host: str, client: httpx.Client) -> bool:
-    """True when ``host`` publicly resolves to an A, AAAA or CNAME record.
+def _doh_answers(host: str, record_type: str, client: httpx.Client) -> list[dict[str, Any]] | None:
+    """The answer records of one DNS-over-HTTPS query; None when ``host`` does not exist.
 
     Raises FetchError when the resolver cannot be reached or does not give a definite answer:
     "unknown" must never be read as "free"."""
+    try:
+        response = client.get(
+            DOH_URL,
+            params={"name": host, "type": record_type},
+            headers={"accept": "application/dns-json"},
+        )
+    except httpx.HTTPError as exc:
+        raise FetchError(
+            f"DNS lookup of {host} failed: {type(exc).__name__}: {exc}", url=DOH_URL
+        ) from exc
+    if response.status_code != 200:
+        raise FetchError(
+            f"DNS lookup of {host} answered HTTP {response.status_code}",
+            url=DOH_URL,
+            status=response.status_code,
+        )
+    try:
+        payload = response.json()
+        status = payload["Status"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise FetchError(f"DNS lookup of {host} gave an unreadable answer", url=DOH_URL) from exc
+    if status == _DNS_NXDOMAIN:
+        return None
+    if status != _DNS_NOERROR:
+        raise FetchError(f"DNS lookup of {host} failed with DNS status {status}", url=DOH_URL)
+    return [record for record in payload.get("Answer") or [] if isinstance(record, dict)]
+
+
+def dns_has_records(host: str, client: httpx.Client) -> bool:
+    """True when ``host`` publicly resolves to an A, AAAA or CNAME record. Raises FetchError
+    when that cannot be told (``_doh_answers``)."""
     for record_type in DOH_RECORD_TYPES:
-        try:
-            response = client.get(
-                DOH_URL,
-                params={"name": host, "type": record_type},
-                headers={"accept": "application/dns-json"},
-            )
-        except httpx.HTTPError as exc:
-            raise FetchError(
-                f"DNS lookup of {host} failed: {type(exc).__name__}: {exc}", url=DOH_URL
-            ) from exc
-        if response.status_code != 200:
-            raise FetchError(
-                f"DNS lookup of {host} answered HTTP {response.status_code}",
-                url=DOH_URL,
-                status=response.status_code,
-            )
-        try:
-            payload = response.json()
-            status = payload["Status"]
-        except (ValueError, KeyError, TypeError) as exc:
-            raise FetchError(
-                f"DNS lookup of {host} gave an unreadable answer", url=DOH_URL
-            ) from exc
-        if status == _DNS_NXDOMAIN:
+        answers = _doh_answers(host, record_type, client)
+        if answers is None:
             return False
-        if status != _DNS_NOERROR:
-            raise FetchError(f"DNS lookup of {host} failed with DNS status {status}", url=DOH_URL)
-        if payload.get("Answer"):
+        if answers:
             return True
     return False
+
+
+def public_ipv4(host: str, client: httpx.Client) -> list[str]:
+    """The IPv4 addresses public DNS gives for ``host``, CNAMEs followed; [] while there is
+    none. Raises FetchError when that cannot be told."""
+    return [
+        record["data"]
+        for record in _doh_answers(host, "A", client) or []
+        if record.get("type") == _DNS_TYPE_A and isinstance(record.get("data"), str)
+    ]
+
+
+class PublicDnsTransport(httpx.BaseTransport):
+    """Sends each request to an address public DNS gives for its host, never asking the local
+    resolver. The certificate is still checked against the host name (SNI) and the Host
+    header keeps it, so a wrong address fails instead of answering for another site.
+
+    A Custom Domain attached by a deploy is looked up before it exists (the first poll comes
+    seconds after the deploy), and resolvers on the way cache that "does not exist" for the
+    zone's SOA minimum: 30 minutes on Cloudflare. Through the local resolver a new tour stays
+    unreachable from the operator's network for that long while the rest of the world can
+    already open it."""
+
+    def __init__(self, dns: httpx.Client, inner: httpx.BaseTransport | None = None) -> None:
+        self._dns = dns
+        # No kept-alive connections: two hosts behind one address need their own TLS names.
+        self._inner = inner or httpx.HTTPTransport(limits=httpx.Limits(max_keepalive_connections=0))
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        try:
+            addresses = public_ipv4(host, self._dns)
+        except FetchError as exc:
+            raise httpx.ConnectError(str(exc), request=request) from exc
+        if not addresses:
+            raise httpx.ConnectError(f"{host} has no public address yet", request=request)
+        pinned = httpx.Request(
+            request.method,
+            request.url.copy_with(host=addresses[0]),
+            headers=request.headers,
+            stream=request.stream,
+            extensions={**request.extensions, "sni_hostname": host},
+        )
+        return self._inner.handle_request(pinned)
+
+    def close(self) -> None:
+        self._inner.close()

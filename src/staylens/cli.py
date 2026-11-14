@@ -31,7 +31,7 @@ from staylens.schemas.common import utcnow
 from staylens.schemas.leads import LeadRecord, LeadStage, PropertyType, SearchQuery
 from staylens.schemas.outreach import MessageStatus
 from staylens.schemas.tour import TourConfig, TourContact, TourOwner
-from staylens.sources.base import source_names
+from staylens.sources.base import listing_for_url, source_names
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -217,6 +217,48 @@ def discover(
                     continue
                 table.add_row(place, str(report.found), str(report.new), str(report.filtered_out))
         console.print(table)
+
+
+@app.command()
+def add(
+    ctx: typer.Context,
+    urls: Annotated[
+        list[str], typer.Argument(help="Airbnb room addresses (airbnb.<domain>/rooms/<id>)")
+    ],
+) -> None:
+    """Store properties given by their page address as leads, with their listing page read."""
+    with open_app(ctx) as loaded:
+        listings = []
+        for url in urls:
+            listing = listing_for_url(url)
+            if listing is None:
+                raise ConfigError(
+                    f"{url} is not an Airbnb room address. Agoda and Booking addresses do not "
+                    "carry the property id; find those properties with `discover`"
+                )
+            listings.append(listing)
+        table = Table("lead", "name", "type", "place", "tier", "photos")
+        failed = False
+        with BrowserSession(loaded.cfg) as session:
+            for listing in listings:
+                try:
+                    lead = pipeline.add_listing(loaded, listing, session)
+                except StayLensError as exc:
+                    failed = True
+                    table.add_row(listing.lead_id, f"[red]{escape(str(exc))}[/]", "", "", "", "")
+                    continue
+                found = lead.listing
+                table.add_row(
+                    lead.lead_id,
+                    escape(found.name[:42]),
+                    found.property_type or "-",
+                    escape(", ".join(p for p in (found.city, found.country_code) if p)[:28]) or "-",
+                    lead.score.tier if lead.score else "-",
+                    str(len(found.photos)),
+                )
+        console.print(table)
+        if failed:
+            raise typer.Exit(code=1)
 
 
 # ---------------------------------------------------------------- leads
@@ -674,6 +716,10 @@ def tours_order(
         Path | None, typer.Option("--media", help="Folder the order's image paths refer to")
     ] = None,
     slug: Annotated[str | None, typer.Option("--slug", help="<slug>.<base domain>")] = None,
+    title: Annotated[
+        str | None,
+        typer.Option("--title", help="Property name on the tour (default: the listing's name)"),
+    ] = None,
     owner_name: Annotated[str | None, typer.Option("--owner-name")] = None,
     owner_email: Annotated[str | None, typer.Option("--owner-email")] = None,
     booking_url: Annotated[str | None, typer.Option("--booking-url")] = None,
@@ -705,7 +751,9 @@ def tours_order(
                     whatsapp=whatsapp,
                     email=owner_email,
                 )
-            tour = pipeline.order_from_lead(loaded, record, slug=slug, owner=owner, contact=contact)
+            tour = pipeline.order_from_lead(
+                loaded, record, slug=slug, owner=owner, contact=contact, title=title
+            )
         console.print(f"order {tour.tour_id} queued for [bold]{tour.slug}[/]")
         if go:
             _provision(loaded, tour.tour_id, notify=True)

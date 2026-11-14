@@ -26,10 +26,12 @@ Every response carries `Cache-Control: no-transform`, so Cloudflare serves the f
 | `build` | Builds the static site into `workspace/tours/<slug>/site` |
 | `repo` | Creates the private repository `<owner>/<repo_prefix><slug>` and pushes one commit: `tour.json`, `media/`, `README.md` |
 | `deploy` | Puts the site into `sites/<slug>/`, writes `wrangler.jsonc` and runs `wrangler deploy` |
-| `verify` | Polls `https://<slug>.<base_domain>/tour.json` until it serves this tour's id (a new certificate can take a few minutes) |
+| `verify` | Polls `https://<slug>.<base_domain>/tour.json` until it serves this tour's id (a new certificate can take a few minutes). The host is resolved through public DNS, not the local resolver: see below |
 | `notify` | Emails the owner the live address, when the order names an owner |
 
 A retryable failure (network, Cloudflare, GitHub) is retried after 30 seconds, 2 minutes and 8 minutes; then the tour is `failed`. A configuration error fails at once. `tours status <slug>` shows every step.
+
+**A new address and your own network.** The first lookup of a new host happens before Cloudflare has created its record, and DNS resolvers cache that "does not exist": Cloudflare zones ask for 30 minutes (the SOA minimum), and some router and ISP resolvers keep it longer. `verify` and the preview checks therefore ask public DNS (Cloudflare's DNS over HTTPS) and connect to the address it gives, with the certificate checked for the host name. Your own browser still goes through your network's resolver and may show "site can't be reached" for a while after a tour goes live, although every other network already reaches it. To look right away, turn on Chrome's secure DNS (Settings > Privacy and security > Security > Use secure DNS > Cloudflare) or use a phone on mobile data. `ipconfig /flushdns` clears only the Windows cache.
 
 ## Repositories
 

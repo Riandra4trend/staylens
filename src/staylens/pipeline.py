@@ -8,11 +8,13 @@ step's report). Nothing here sends a message: drafting ends with a draft for a p
 
 from __future__ import annotations
 
+import functools
 import logging
 import shutil
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -28,6 +30,7 @@ from staylens.previews import build_preview, new_token, preview_url
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
 from staylens.provision.runner import ProvisionDeps, create_order, run_tour
+from staylens.provision.slugs import PublicDnsTransport
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.schemas.common import utcnow
 from staylens.schemas.leads import (
@@ -149,6 +152,23 @@ def discover(
         rescore(app, listing.lead_id)
     app.db.add_event(None, "discover", report.__dict__)
     return report
+
+
+def add_listing(app: App, listing: Listing, session: BrowserSession) -> LeadRecord:
+    """Read the detail page of one listing given by its address (``listing_for_url``) and
+    store it as a lead. A lead already known is read again from its stored listing, so what
+    its search found stays."""
+    known = app.db.get_lead(listing.lead_id)
+    source = get_source(listing.source)
+    detailed = source.detail(
+        known.listing if known else listing, source_context(app, session, source.name)
+    )
+    app.db.upsert_listing(detailed)
+    advance_stage(app, rescore(app, detailed.lead_id), "detailed")
+    app.db.add_event(detailed.lead_id, "added", {"url": detailed.url})
+    lead = app.db.get_lead(detailed.lead_id)
+    assert lead is not None
+    return lead
 
 
 # ---------------------------------------------------------------- enrich
@@ -329,10 +349,26 @@ def remove_preview(app: App, edge: EdgeHost, preview: PreviewRecord) -> None:
     app.db.delete_preview(preview.lead_id)
 
 
+@contextmanager
+def live_check_client() -> Iterator[httpx.Client]:
+    """A client for "is it online?" checks: hosts are resolved through public DNS
+    (``PublicDnsTransport``), so a freshly attached host is seen as soon as the world sees it."""
+    with (
+        httpx.Client(timeout=15.0) as dns,
+        httpx.Client(
+            follow_redirects=True, timeout=20, transport=PublicDnsTransport(dns)
+        ) as client,
+    ):
+        yield client
+
+
 def url_ok(url: str, *, client: httpx.Client | None = None) -> bool:
-    """True when ``url`` answers 200 right now."""
+    """True when ``url`` answers 200 right now; without ``client``, over a ``live_check_client``."""
+    if client is None:
+        with live_check_client() as own:
+            return url_ok(url, client=own)
     try:
-        response = (client or httpx).get(url, follow_redirects=True, timeout=20)
+        response = client.get(url, follow_redirects=True, timeout=20)
     except httpx.HTTPError:
         return False
     return response.status_code == 200
@@ -350,28 +386,32 @@ def confirm_previews(
     previews: list[PreviewRecord],
     *,
     sleep: Callable[[float], None] = time.sleep,
-    check: Callable[[str], bool] = url_ok,
+    check: Callable[[str], bool] | None = None,
 ) -> set[str]:
     """Mark the previews that answer as published and return their lead ids. A host attached
     for the first time needs minutes for its certificate, so unanswered pages are polled until
-    ``hosting.verify_timeout_s`` has passed."""
+    ``hosting.verify_timeout_s`` has passed. ``check`` defaults to ``url_ok`` over one client."""
     pending = {record.lead_id: record for record in previews}
     live: set[str] = set()
     waited = 0.0
-    while pending:
-        for lead_id, record in list(pending.items()):
-            if not check(record.url):
-                continue
-            app.db.put_preview(record.model_copy(update={"published_at": utcnow()}))
-            lead = app.db.get_lead(lead_id)
-            if lead is not None:
-                advance_stage(app, lead, "published")
-            live.add(lead_id)
-            del pending[lead_id]
-        if not pending or waited >= app.cfg.hosting.verify_timeout_s:
-            break
-        sleep(CONFIRM_INTERVAL_S)
-        waited += CONFIRM_INTERVAL_S
+    with ExitStack() as stack:
+        if check is None:
+            client = stack.enter_context(live_check_client())
+            check = functools.partial(url_ok, client=client)
+        while pending:
+            for lead_id, record in list(pending.items()):
+                if not check(record.url):
+                    continue
+                app.db.put_preview(record.model_copy(update={"published_at": utcnow()}))
+                lead = app.db.get_lead(lead_id)
+                if lead is not None:
+                    advance_stage(app, lead, "published")
+                live.add(lead_id)
+                del pending[lead_id]
+            if not pending or waited >= app.cfg.hosting.verify_timeout_s:
+                break
+            sleep(CONFIRM_INTERVAL_S)
+            waited += CONFIRM_INTERVAL_S
     return live
 
 
@@ -454,22 +494,28 @@ def order_from_lead(
     slug: str | None,
     owner: TourOwner | None,
     contact: TourContact | None,
+    title: str | None = None,
+    subtitle: str | None = None,
 ) -> TourRecord:
     """Order the full tour for a lead from its photos: every storyboard scene, no preview mark.
-    The booking button defaults to the listing the lead came from."""
+    The booking button defaults to the listing the lead came from. ``title`` replaces the
+    listing's name (an OTA title is rarely the name the owner uses) and leads the default slug;
+    ``subtitle`` replaces the storyboard's tagline."""
     lead_dir, photos, storyboard = lead_material(app, lead)
+    listing = lead.listing.model_copy(update={"name": title}) if title else lead.listing
     if contact is None:
-        contact = TourContact(booking_url=lead.listing.website or lead.listing.url)
+        contact = TourContact(booking_url=listing.website or listing.url)
     config = config_from_lead(
-        lead.listing,
+        listing,
         photos,
         storyboard,
         app.cfg,
-        slug=slug or default_slug(lead.listing),
+        slug=slug or default_slug(listing),
         preview=False,
         max_scenes=app.cfg.video.full_shots,
         owner=owner,
         contact=contact,
+        subtitle=subtitle,
     )
     return create_order(app.db, app.cfg, config, lead_dir)
 
@@ -480,7 +526,7 @@ def order_from_config(app: App, config: TourConfig, media_root: Path) -> TourRec
 
 def provision(app: App, tour_id: str, *, mailer: Mailer | None) -> TourRecord:
     """Run (or resume) the provisioning steps of one tour until it is live or failed."""
-    with httpx.Client(follow_redirects=True, timeout=20) as client:
+    with live_check_client() as client:
         deps = ProvisionDeps(
             cfg=app.cfg,
             workspace=app.workspace,

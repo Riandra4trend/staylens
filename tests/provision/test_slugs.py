@@ -8,7 +8,12 @@ import pytest
 
 from staylens.config import AppConfig
 from staylens.errors import ConfigError, FetchError, ProvisionError
-from staylens.provision.slugs import dns_has_records, hostname_for, validate_slug
+from staylens.provision.slugs import (
+    PublicDnsTransport,
+    dns_has_records,
+    hostname_for,
+    validate_slug,
+)
 from staylens.schemas.tour import TourConfig
 from staylens.storage.db import Registry
 
@@ -144,3 +149,50 @@ def test_dns_network_failure_is_an_error() -> None:
 
     with pytest.raises(FetchError, match="ConnectError"):
         dns_has_records("unknown.example.com", httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+# ------------------------------------------------------------ live checks over public DNS
+
+
+CNAME_TO_A: dict[str, Any] = {
+    "Status": 0,
+    "Answer": [
+        {"name": "serenity.example.com", "type": 5, "data": "edge.example.net."},
+        {"name": "edge.example.net", "type": 1, "data": "192.0.2.7"},
+        {"name": "edge.example.net", "type": 1, "data": "192.0.2.8"},
+    ],
+}
+
+
+def live_client(answer: dict[str, Any]) -> tuple[httpx.Client, list[httpx.Request]]:
+    """A client over PublicDnsTransport whose site answers 200 to whatever reaches it."""
+    sent: list[httpx.Request] = []
+
+    def site(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(200, json={"id": "t-1"})
+
+    transport = PublicDnsTransport(doh_client({"A": answer}, []), httpx.MockTransport(site))
+    return httpx.Client(transport=transport), sent
+
+
+def test_a_live_check_goes_to_the_public_address_under_the_hosts_own_name() -> None:
+    client, sent = live_client(CNAME_TO_A)
+
+    response = client.get("https://serenity.example.com/tour.json?v=2")
+
+    assert response.json() == {"id": "t-1"}
+    assert response.request.url == "https://serenity.example.com/tour.json?v=2"
+    (request,) = sent
+    assert str(request.url) == "https://192.0.2.7/tour.json?v=2"
+    assert request.headers["host"] == "serenity.example.com"
+    assert request.extensions["sni_hostname"] == "serenity.example.com"
+
+
+@pytest.mark.parametrize("answer", [NXDOMAIN, NO_DATA, {"Status": 2}])
+def test_a_host_without_a_public_address_is_a_connect_error(answer: dict[str, Any]) -> None:
+    client, sent = live_client(answer)
+
+    with pytest.raises(httpx.ConnectError):
+        client.get("https://serenity.example.com/tour.json")
+    assert sent == []

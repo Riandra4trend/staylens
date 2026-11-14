@@ -180,7 +180,13 @@ class OrderService:
             if lead is None:
                 raise ValueError(f"unknown lead {lead_id!r}")
             tour = pipeline.order_from_lead(
-                self.app, lead, slug=slug or None, owner=owner, contact=contact
+                self.app,
+                lead,
+                slug=slug or None,
+                owner=owner,
+                contact=contact,
+                title=str(form.get("title") or "") or None,
+                subtitle=str(form.get("subtitle") or "") or None,
             )
         else:
             session = str(form.get("upload_session") or "")

@@ -66,9 +66,11 @@ def config_from_lead(
     max_scenes: int | None = None,
     owner: TourOwner | None = None,
     contact: TourContact | None = None,
+    subtitle: str | None = None,
 ) -> TourConfig:
     """Tour over the storyboard's shots. Scene sources are the photos' paths relative to the
-    lead directory, which is the media root to build with."""
+    lead directory, which is the media root to build with. ``subtitle`` replaces the
+    storyboard's tagline."""
     by_index = {photo.index: photo for photo in photos}
     shots = [shot for shot in storyboard.shots if shot.photo in by_index]
     if max_scenes is not None:
@@ -109,7 +111,7 @@ def config_from_lead(
     return TourConfig(
         slug=slug,
         title=listing.name[:80],
-        subtitle=(storyboard.tagline or place or None),
+        subtitle=(subtitle or storyboard.tagline or place or None),
         description=(listing.description or "")[:1200] or None,
         preview=preview,
         scenes=scenes,
