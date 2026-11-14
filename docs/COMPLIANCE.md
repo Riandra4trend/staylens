@@ -59,6 +59,15 @@ A preview shows a property's listing photos, re-edited, to that property's owner
 
 A purchased tour uses the photos or panoramas the owner supplies or approves.
 
+## Generated surroundings
+
+A 360 sphere made from a photo shows the real photo in the middle and generated surroundings everywhere else (see "360 from photos" in the README). A guest cannot tell where the photo ends, and the generated part may show a door, a window or furniture the property does not have. Hence:
+
+- the tour labels every generated scene: "Areas outside the original photo are AI-generated" (`panorama.disclose`, on by default)
+- the owner sees the film and the tour before they are delivered; the spheres are cached, so a correction (a note such as "the bathroom door is behind the camera", a floor plan) costs only the scenes it changes
+- the same caution applies to the film, which turns through the generated part; say so when you deliver it
+- photos the owner sends for the tour stay theirs, as listing photos do
+
 ## Sources
 
 OTA and Google Maps terms restrict automated access. The adapters read public pages only, through your own installed browser, at a human pace, one page at a time; they do not sign in, solve captchas, rotate identities or disguise the browser, and they stop when a site answers with a bot wall. Whether to use a source at all is your decision.

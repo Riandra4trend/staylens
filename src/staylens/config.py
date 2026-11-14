@@ -177,6 +177,12 @@ class VideoConfig(Model):
     view_hfov: float = Field(
         default=62.0, ge=30, le=100, description="Field of view of the virtual camera (16:9)"
     )
+    pano_sweep_deg: float = Field(
+        default=100.0,
+        ge=20.0,
+        le=360.0,
+        description="How far the camera turns in a shot made from a 360 sphere",
+    )
     transition_s: float = Field(default=0.6, ge=0.0, le=1.5)
     font_file: str | None = Field(default=None, description="TTF/OTF for titles; None = auto")
     watermark_text: str = "PREVIEW"
@@ -207,6 +213,40 @@ class TourBuildConfig(Model):
     thumb_width: int = 360
     jpeg_quality: int = Field(default=3, ge=2, le=8, description="ffmpeg -q:v (2 = best)")
     preview_scenes: int = Field(default=6, ge=2, le=20, description="Scenes in a preview tour")
+
+
+class PanoramaConfig(Model):
+    """Full 360 spheres made from single photos: the photo is placed on a 2:1 equirectangular
+    canvas and an image model generates everything around it. The real photo is put back on
+    top at full resolution, so only the surroundings are generated."""
+
+    enabled: bool = Field(
+        default=True,
+        description="Make the delivered film and the purchased tour from 360 spheres instead of "
+        "the photos alone",
+    )
+    previews: bool = Field(
+        default=False,
+        description="Make preview pages (teaser and preview tour) from spheres too. With the "
+        "default model a sphere costs about USD 0.09 of Workers AI, so about 0.5 per preview",
+    )
+    model: str = Field(
+        default="@cf/black-forest-labs/flux-2-dev",
+        description="Workers AI model, run in the Cloudflare account that owns hosting.base_domain",
+    )
+    generate_width: int = Field(
+        default=1920, ge=512, le=1920, description="Width of the generated sphere (2:1)"
+    )
+    steps: int = Field(default=25, ge=4, le=50)
+    seed: int = 7
+    output_width: int = Field(
+        default=4096, ge=1024, le=8192, description="Width of the finished sphere (2:1)"
+    )
+    timeout_s: float = Field(default=300.0, ge=30.0)
+    disclose: bool = Field(
+        default=True,
+        description="The tour says on every generated scene that only the photo area is real",
+    )
 
 
 class SenderConfig(Model):
@@ -370,6 +410,7 @@ class AppConfig(Model):
     mail: MailConfig = Field(default_factory=MailConfig)
     hosting: HostingConfig = Field(default_factory=HostingConfig)
     github: GithubConfig = Field(default_factory=GithubConfig)
+    panorama: PanoramaConfig = Field(default_factory=PanoramaConfig)
 
     @property
     def workspace_dir(self) -> Path:

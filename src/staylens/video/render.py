@@ -2,12 +2,15 @@
 
 Two stages, so the expensive one is paid once per picture:
 
-1. Each shot is rendered clean (no text) into ``video/shots/<key>.mp4``. ffmpeg's ``v360``
-   filter treats the photo as a flat view with the assumed field of view and re-projects it
-   through the virtual camera planned by ``lookaround``; ``sendcmd`` moves that camera every
-   frame. The key is a hash of everything that shapes the pixels (photo bytes, camera path,
-   frame size, rate, length), so the teaser and the full film, and every later run, share the
-   same clips.
+1. Each shot is rendered clean (no text) into ``video/shots/<key>.mp4`` from one of two
+   sources. A flat photo: ffmpeg's ``v360`` treats it as a flat view with the assumed field
+   of view and re-projects it through the virtual camera ``lookaround`` planned inside it. A
+   360 sphere made from the photo (``panorama``): ``v360`` reads it as equirectangular and the
+   camera starts on the real photo and turns ``video.pano_sweep_deg`` into the generated
+   surroundings. Either way ``sendcmd`` moves the camera every frame. The key is a hash of
+   everything that shapes the pixels (source bytes, flat or sphere, camera path, sweep, frame
+   size, rate, length), so the teaser and the full film, and every later run, share the same
+   clips, and a regenerated sphere is rendered again.
 2. One ffmpeg run lays text over the clips, crossfades them, appends the end card, adds the
    teaser watermark and the optional music, and encodes the deliverable.
 
@@ -34,16 +37,24 @@ import logging
 import math
 import shutil
 import time
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from staylens.config import AppConfig
 from staylens.errors import ConfigError, MediaError
 from staylens.media.ffmpeg import probe_video, run_ffmpeg
-from staylens.schemas.media import LocalPhoto, RenderedVideo, Shot, Storyboard, VideoVariant
+from staylens.schemas.media import (
+    LocalPanorama,
+    LocalPhoto,
+    RenderedVideo,
+    Shot,
+    Storyboard,
+    VideoVariant,
+)
 from staylens.storage.io import canonical_json, sha256_file, sha256_text
 from staylens.video.fonts import FontMetrics, find_font, fit_text, load_font_metrics, staged_font
-from staylens.video.lookaround import CameraPath, plan_camera_path
+from staylens.video.lookaround import CameraPath, plan_camera_path, plan_sphere_path, sphere_turn
 from staylens.video.qa import check_video
 
 log = logging.getLogger(__name__)
@@ -108,6 +119,16 @@ class _Block:
 class _Clip:
     file: str  # relative to the video directory
     frames: int
+
+
+@dataclass(frozen=True)
+class _Source:
+    """The picture a shot is rendered from: the flat photo or the 360 sphere made from it."""
+
+    path: str  # relative to the lead directory
+    width: int
+    height: int
+    sphere: bool
 
 
 class _Workspace:
@@ -202,25 +223,40 @@ def _card(
 # ---------------------------------------------------------------- shots
 
 
-def _prescale(photo: LocalPhoto, path: CameraPath, out_width: int) -> tuple[int, int] | None:
-    """Size to shrink the photo to before v360 samples it, or None to use it as it is. v360
-    picks pixels without low-pass filtering, so a photo much denser than the output shimmers
-    while the camera moves."""
+def _prescale(source: _Source, path: CameraPath, out_width: int) -> tuple[int, int] | None:
+    """Size to shrink the source to before v360 samples it, or None to use it as it is. v360
+    picks pixels without low-pass filtering, so a source much denser than the output shimmers
+    while the camera moves. The window's centre has ``out_width / (2 tan(h_fov / 2))`` output
+    pixels per radian; a flat photo has ``width / (2 tan(photo_h_fov / 2))`` there, a sphere
+    ``width / 360`` per degree everywhere along the horizon."""
     narrowest = min(math.tan(math.radians(pose.h_fov) / 2.0) for pose in (path.start, path.end))
-    photo_extent = math.tan(math.radians(path.photo_h_fov) / 2.0)
-    needed = OVERSAMPLE * out_width * photo_extent / narrowest
-    if photo.width <= needed * 1.15:
+    if source.sphere:
+        needed = OVERSAMPLE * math.pi * out_width / narrowest
+    else:
+        photo_extent = math.tan(math.radians(path.photo_h_fov) / 2.0)
+        needed = OVERSAMPLE * out_width * photo_extent / narrowest
+    if source.width <= needed * 1.15:
         return None
     width = _even(needed)
-    return width, _even(photo.height * width / photo.width)
+    return width, _even(source.height * width / source.width)
+
+
+def _wrapped_yaw(yaw: float) -> float:
+    """``yaw`` folded into [-180, 180), the range v360 accepts."""
+    return (yaw + 180.0) % 360.0 - 180.0
 
 
 def _camera_commands(path: CameraPath, seconds: float) -> str | None:
     """sendcmd script that moves v360 along ``path`` (``TI`` runs 0..1 over the clip), matching
-    ``CameraPath.pose_at``; None for a camera that does not move."""
+    ``CameraPath.pose_at``; None for a camera that does not move. A sphere turn may leave
+    [-180, 180], so its yaw is then folded back with ``mod`` (which floors, like Python's
+    ``%``); the folded angle is the same direction, so the picture does not jump."""
     commands = []
     if path.start.yaw != path.end.yaw:
-        commands.append(f"[expr] v360 yaw 'lerp({path.start.yaw:.5f},{path.end.yaw:.5f},TI)'")
+        yaw = f"lerp({path.start.yaw:.5f},{path.end.yaw:.5f},TI)"
+        if max(abs(path.start.yaw), abs(path.end.yaw)) > 180.0:
+            yaw = f"mod({yaw}+180,360)-180"
+        commands.append(f"[expr] v360 yaw '{yaw}'")
     if path.start.pitch != path.end.pitch:
         commands.append(f"[expr] v360 pitch 'lerp({path.start.pitch:.5f},{path.end.pitch:.5f},TI)'")
     if path.start.d_fov != path.end.d_fov:
@@ -233,11 +269,20 @@ def _camera_commands(path: CameraPath, seconds: float) -> str | None:
 
 
 def _shot_key(
-    photo_sha: str, path: CameraPath, size: tuple[int, int], fps: int, frames: int
+    source_sha: str,
+    path: CameraPath,
+    size: tuple[int, int],
+    fps: int,
+    frames: int,
+    *,
+    turn: tuple[float, int] | None = None,
 ) -> str:
-    identity = {
+    """Cache key of a clean shot. ``turn`` is (sweep in degrees, direction) for a shot
+    rendered from a sphere; its source hash is then filed under another name, so a flat and a
+    sphere shot never share a key, and flat keys stay what they were before spheres existed."""
+    identity: dict[str, object] = {
         "v": RENDER_VERSION,
-        "photo": photo_sha,
+        "photo" if turn is None else "sphere": source_sha,
         "path": asdict(path),
         "size": size,
         "fps": fps,
@@ -245,11 +290,14 @@ def _shot_key(
         "interp": INTERPOLATION,
         "crf": SHOT_CRF,
     }
+    if turn is not None:
+        identity["sweep"], identity["direction"] = turn
     return sha256_text(canonical_json(identity))[:24]
 
 
 def _render_shot(
     photo: LocalPhoto,
+    panorama: LocalPanorama | None,
     path: CameraPath,
     size: tuple[int, int],
     frames: int,
@@ -257,32 +305,43 @@ def _render_shot(
     work: _Workspace,
     cfg: AppConfig,
 ) -> _Clip:
-    """The clean clip for one shot, rendered unless an identical one is already cached."""
-    source = lead_dir / photo.path
-    if not source.is_file():
-        raise MediaError(f"photo {photo.index} is missing on disk: {source}")
+    """The clean clip for one shot, rendered unless an identical one is already cached. With a
+    ``panorama`` the shot comes from that sphere, otherwise from the flat photo."""
+    if panorama is None:
+        source = _Source(photo.path, photo.width, photo.height, sphere=False)
+    else:
+        source = _Source(panorama.path, panorama.width, panorama.height, sphere=True)
+    file = lead_dir / source.path
+    if not file.is_file():
+        what = "the sphere of photo" if source.sphere else "photo"
+        raise MediaError(f"{what} {photo.index} is missing on disk: {file}")
     fps = cfg.video.fps
     width, height = size
-    key = _shot_key(sha256_file(source), path, size, fps, frames)
+    turn = (cfg.video.pano_sweep_deg, sphere_turn(path.requested)) if source.sphere else None
+    key = _shot_key(sha256_file(file), path, size, fps, frames, turn=turn)
     clip = _Clip(f"{SHOTS_DIR}/{key}.mp4", frames)
     target = work.video_dir / clip.file
     if target.is_file():
         log.info("shot for photo %d: cached (%s)", photo.index, key)
         return clip
     filters = []
-    prescale = _prescale(photo, path, width)
+    prescale = _prescale(source, path, width)
     if prescale is not None:
         filters.append(f"scale={prescale[0]}:{prescale[1]}:flags=lanczos")
     filters += ["format=gbrp", *_hold(frames, fps)]
     commands = _camera_commands(path, frames / fps)
     if commands is not None:
         filters.append(f"sendcmd=f={work.write('camera', commands)}")
+    if source.sphere:
+        projection = "input=equirect"
+    else:
+        projection = f"input=flat:ih_fov={path.photo_h_fov:.5f}:iv_fov={path.photo_v_fov:.5f}"
     # reset_rot=1: without it every yaw/pitch command turns the camera further from where the
     # previous one left it instead of setting the angle
     filters.append(
-        f"v360=input=flat:ih_fov={path.photo_h_fov:.5f}:iv_fov={path.photo_v_fov:.5f}:"
+        f"v360={projection}:"
         f"output=flat:d_fov={path.start.d_fov:.5f}:w={width}:h={height}:"
-        f"yaw={path.start.yaw:.5f}:pitch={path.start.pitch:.5f}:reset_rot=1:"
+        f"yaw={_wrapped_yaw(path.start.yaw):.5f}:pitch={path.start.pitch:.5f}:reset_rot=1:"
         f"interp={INTERPOLATION}"
     )
     filters.append(TO_BT709)
@@ -292,7 +351,7 @@ def _render_shot(
         cfg.tools.ffmpeg,
         [
             "-i",
-            Path("..", photo.path).as_posix(),
+            Path("..", source.path).as_posix(),
             "-vf",
             ",".join(filters),
             "-frames:v",
@@ -315,8 +374,9 @@ def _render_shot(
     )
     (work.video_dir / partial).replace(target)
     log.info(
-        "shot for photo %d: %s over %d frames at %dx%d rendered in %.1fs%s",
+        "shot for photo %d%s: %s over %d frames at %dx%d rendered in %.1fs%s",
         photo.index,
+        " (sphere)" if source.sphere else "",
         path.motion,
         frames,
         width,
@@ -674,10 +734,13 @@ def render_video(
     *,
     variant: VideoVariant,
     aspect: str,
+    panoramas: Mapping[int, LocalPanorama] | None = None,
 ) -> RenderedVideo:
     """Render ``lead_dir/video/<variant>_<W>x<H>.mp4`` and its poster. The teaser shows the
     shots ``shots_in`` picks under the watermark; the full film up to ``video.full_shots``
-    shots without it. MediaError when the result fails ``check_video``."""
+    shots without it. A shot whose photo has an entry in ``panoramas`` (by photo index, paths
+    relative to ``lead_dir``) is filmed inside that sphere; the end card still uses the
+    opening photo. MediaError when the result fails ``check_video``."""
     if aspect not in cfg.video.sizes:
         raise ConfigError(f"no output size configured for aspect {aspect!r} (video.sizes)")
     width, height = size = cfg.video.sizes[aspect]
@@ -705,17 +768,29 @@ def render_video(
         clips = []
         for shot in shots:
             photo = by_index[shot.photo]
-            path = plan_camera_path(
-                photo.width,
-                photo.height,
-                width,
-                height,
-                shot.motion,
-                assumed_hfov=cfg.video.assumed_hfov,
-                view_hfov=cfg.video.view_hfov,
-            )
+            panorama = panoramas.get(shot.photo) if panoramas else None
+            if panorama is None:
+                path = plan_camera_path(
+                    photo.width,
+                    photo.height,
+                    width,
+                    height,
+                    shot.motion,
+                    assumed_hfov=cfg.video.assumed_hfov,
+                    view_hfov=cfg.video.view_hfov,
+                )
+            else:
+                path = plan_sphere_path(
+                    width,
+                    height,
+                    shot.motion,
+                    photo_yaw=panorama.photo_yaw,
+                    photo_pitch=panorama.photo_pitch,
+                    view_hfov=cfg.video.view_hfov,
+                    sweep_deg=cfg.video.pano_sweep_deg,
+                )
             frames = round(shot.duration_s * fps) + transition
-            clips.append(_render_shot(photo, path, size, frames, lead_dir, work, cfg))
+            clips.append(_render_shot(photo, panorama, path, size, frames, lead_dir, work, cfg))
         _poster(clips[0], f"{stem}.jpg", video_dir, cfg)
         rendering = f"{stem}.rendering.mp4"
         with staged_font(font_file, work.path) as font_name:

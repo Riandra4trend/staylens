@@ -1,4 +1,5 @@
-"""Listing photos on disk: download, normalise, de-duplicate, describe.
+"""Listing photos on disk: download (or copy, for photos given from disk), normalise,
+de-duplicate, describe.
 
 ``prepare_photos`` is resumable. ``photos/photos.json`` records what was kept, the hash of each
 download and the URLs that were rejected for good (too small, duplicate, not an image), so a
@@ -15,8 +16,11 @@ size), are re-encoded once so the renderer's geometry sees the real picture.
 from __future__ import annotations
 
 import logging
+import shutil
 import struct
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 from pydantic import Field, ValidationError
 
@@ -110,6 +114,19 @@ def _file_name(index: int) -> str:
     return f"{index:02d}.jpg"
 
 
+def fetch_photo(url: str, dest: Path, http: HttpFetcher) -> None:
+    """Put the photo at ``url`` into ``dest``: downloaded, or copied when it is a ``file:`` URI
+    (photos given to `add` from disk). FetchError when it cannot be had."""
+    if not url.startswith("file:"):
+        http.download(url, dest)
+        return
+    source = Path(url2pathname(urlsplit(url).path))
+    try:
+        shutil.copyfile(source, dest)
+    except OSError as exc:
+        raise FetchError(f"cannot read the photo file {source}: {exc}", url=url) from exc
+
+
 def prepare_photos(
     listing: Listing, lead_dir: Path, http: HttpFetcher, cfg: AppConfig
 ) -> list[LocalPhoto]:
@@ -155,7 +172,7 @@ def prepare_photos(
         index = reserved.get(url, max(reserved.values(), default=-1) + 1)
         download = photos_dir / f"{index:02d}.download"
         try:
-            http.download(url, download)
+            fetch_photo(url, download, http)
         except FetchError as exc:
             failed += 1
             log.warning("%s: photo download failed, skipped: %s", listing.lead_id, exc)

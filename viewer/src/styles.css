@@ -566,6 +566,166 @@ button {
   white-space: nowrap;
 }
 
+/* "AI-generated" note of a generated sphere: small, top left, never takes clicks. */
+.ai-note {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 84px);
+  margin: 0;
+  padding: 4px 10px 4px 7px;
+  border-radius: 999px;
+  background: var(--glass);
+  color: rgb(255 255 255 / 90%);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+/* Clear of the preview ribbon in the corner. */
+.stage--preview .ai-note {
+  left: 104px;
+  max-width: calc(100% - 178px);
+}
+
+.ai-note__icon {
+  flex: none;
+  color: var(--brand-accent);
+}
+
+.ai-note__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* floor plan */
+
+.plan {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.plan > * {
+  pointer-events: auto;
+}
+
+.plan__panel {
+  padding: 6px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+  backdrop-filter: blur(6px);
+}
+
+/* The map keeps the plan's own aspect ratio, so the markers (in percent) stay on their spot. */
+.plan__map {
+  position: relative;
+  width: min(280px, calc(100vw - 48px), calc(40svh * var(--plan-aspect, 1)));
+  aspect-ratio: var(--plan-aspect, 1);
+}
+
+.plan__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  user-select: none;
+}
+
+.plan__marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.plan__marker--current,
+.plan__marker:hover,
+.plan__marker:focus-visible {
+  z-index: 1;
+}
+
+.plan__dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+  transition: transform 0.15s ease;
+}
+
+.plan__marker:hover .plan__dot {
+  transform: scale(1.25);
+}
+
+.plan__marker--current .plan__dot {
+  width: 20px;
+  height: 20px;
+  background: var(--brand-accent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--brand-accent) 40%, transparent),
+    0 1px 4px rgb(0 0 0 / 50%);
+}
+
+.plan__name {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  display: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.plan__marker--start .plan__name {
+  left: 4px;
+  transform: none;
+}
+
+.plan__marker--end .plan__name {
+  right: 4px;
+  left: auto;
+  transform: none;
+}
+
+.plan__marker--current .plan__name,
+.plan__marker:hover .plan__name,
+.plan__marker:focus-visible .plan__name {
+  display: block;
+}
+
+.ai-note[hidden],
+.plan__panel[hidden] {
+  display: none;
+}
+
 .hud {
   position: absolute;
   right: 12px;
@@ -586,6 +746,8 @@ button {
 
 .stage--list-covers .hud,
 .stage--list-covers .edge,
+.stage--list-covers .ai-note,
+.stage--list-covers .plan,
 .stage--list-open .edge,
 .stage--list-open .hud__title {
   display: none;
@@ -760,6 +922,18 @@ button {
   .edge__chip {
     font-size: 0.8125rem;
   }
+
+  .ai-note {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 76px);
+    font-size: 0.6875rem;
+  }
+
+  .plan {
+    top: 8px;
+    right: 8px;
+  }
 }
 
 @media (max-height: 420px) {
@@ -781,7 +955,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .stage__view .psv-canvas-container,
   .hud,
-  .stage__view .psv-gallery {
+  .stage__view .psv-gallery,
+  .plan__dot {
     transition: none;
   }
 

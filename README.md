@@ -13,8 +13,8 @@ Everything runs on your own machine: scraping through your installed Chrome, ren
 
 | Product | What the owner gets | Default price |
 |---|---|---|
-| **Overview film** | A 30 to 45 second film in landscape and portrait. Each shot is a virtual camera that turns, tilts or pushes in *inside* a photo with true perspective, so it feels like standing in the room and looking around | $200 |
-| **Virtual tour** | A walk-through at `https://<name>.<your domain>`: guests move from room to room, look around, read info markers and book from inside the tour. Works from ordinary photos and from real 360 panoramas | $300 |
+| **Overview film** | A 30 to 45 second film in landscape and portrait. Each photo becomes a full 360 sphere and the camera turns through it, so it feels like standing in the room and looking around. The preview page shows a short marked teaser; `film` renders the finished one | $200 |
+| **Virtual tour** | A walk-through at `https://<name>.<your domain>`: guests move from room to room, look all around each room, read info markers, find their way on the floor plan and book from inside the tour. Works from ordinary photos (made into 360 spheres) and from real 360 panoramas | $300 |
 
 Prices, names and descriptions are settings (`offers`).
 
@@ -36,14 +36,49 @@ flowchart LR
 |---|---|---|
 | Discover | `discover agoda -l "Seminyak, Bali" -t villa` | Listings with name, type, place, price, rating and photos become leads, scored A to D |
 | Enrich | `enrich` | Reads the detail page, finds the property's **own** website (through Google Maps when the source is an OTA) and the business address published there |
-| Media | `media` | Downloads the photos, plans a storyboard, renders the watermarked teaser in 16:9 and 9:16, builds a short preview tour |
+| Media | `media` | Downloads the photos, plans a storyboard, renders the watermarked teaser in 16:9 and 9:16, builds a short preview tour (from 360 spheres when `panorama.previews` is on) |
 | Publish | `publish` | Puts a private page online at `view.<domain>/<token>/`: film, tour, the two offers. Unguessable address, `noindex`, expires after 21 days |
 | Draft | `outreach draft` | Writes one message per property with the preview link. Chooses email only where the market's rules allow it; otherwise a short text for the contact form or listing inbox |
 | Review | `report`, `outreach approve 12` | You read every message. Nothing is sent without approval |
 | Send | `outreach send`, `outreach assist` | Emails go out within daily caps and the recipient's business hours. Contact forms and listing inboxes are opened for you with the text on the clipboard; you press send |
-| Deliver | `tours order --lead agoda:281425 --slug villa-kayu-raja` | Creates the private repository, builds the tour, deploys it and checks that `https://villa-kayu-raja.<domain>/` answers |
+| Deliver | `film agoda:281425`, `tours order --lead agoda:281425 --slug villa-kayu-raja` | The finished film, or the tour: private repository, build, deploy and a check that `https://villa-kayu-raja.<domain>/` answers. Both are made from 360 spheres |
 
 `run` chains discover to draft for one location and stops before anything is sent.
+
+## 360 from photos
+
+A listing photo shows about a quarter of a room. For the delivered film and tour each photo becomes a full 360 x 180 degree sphere:
+
+1. The photo is placed on a 2:1 equirectangular canvas where a camera with its field of view would see it; everything else is left blank.
+2. An image model fills in the rest of the room or garden, told what the space is (indoors or out), what lies around the camera and what the property is like. The reasoning model writes that from all the photos and the floor plan; your notes in the brief come first.
+3. The real photo is put back on top at full resolution, the generated part colour-matched to it and blended at the edge. Only the photo area is real.
+
+The tour labels every generated scene ("Areas outside the original photo are AI-generated"); `panorama.disclose: false` removes the label, which you should only do for spheres the owner has approved. The film turns the camera through the sphere (`video.pano_sweep_deg`, default 100 degrees) instead of panning inside the photo.
+
+Spheres are generated with Workers AI (FLUX.2 [dev]) in the Cloudflare account that owns your domain, through the same sign-in as deploys: no extra key. A 1920 x 960 sphere costs about 8,000 Neurons, USD 0.09. The free 10,000 Neurons a day cover one sphere; anything more needs the Workers Paid plan (USD 5 a month, then USD 0.011 per 1,000 Neurons). A 10-scene tour costs about USD 0.90, made once and cached. Preview pages stay on the plain photos unless `panorama.previews` is on (about USD 0.50 per preview).
+
+Generated surroundings are a plausible continuation, not a record: a wardrobe or a door may sit where the real room has none. Notes such as "glass door to the pool behind the camera", other photos of the same room and a floor plan make them closer to the truth; the owner should see the spheres before they go live.
+
+## Adding a property
+
+```powershell
+# By its Airbnb address (Agoda and Booking: use discover)
+& $py -m staylens add "https://www.airbnb.co.id/rooms/48024346"
+
+# As photos from disk, with what the photos cannot show
+& $py -m staylens add --photos C:\foto\serenity --name "Serenity Villa" --location "Dago, Bandung" `
+    --prompt "Modern two-storey villa among pine trees" --layout C:\foto\denah.jpg `
+    --note "kamar.jpg=Ensuite bathroom door behind the camera, wardrobe on the left"
+
+# Everything in one file (see src/staylens/brief.py for the format)
+& $py -m staylens add --brief C:\foto\serenity\brief.yaml
+
+& $py -m staylens leads photos manual:serenity-villa   # photo numbers for --note NUMBER=...
+```
+
+A brief can list the photos one by one with a room name, a caption for the film, a note on what is around the camera, indoors or out and the camera's spot on the floor plan; the film and the tour then follow that order. The floor plan is shown in the tour as a map with a marker per room. For a listing address, notes refer to photo numbers (`leads photos`).
+
+Then make what was sold: `film <lead>` for the film only, `tours order --lead <lead> --slug <name>` for the tour, or both.
 
 ## Measured run
 
@@ -117,7 +152,8 @@ Always start it as `python -m staylens` (console-script `.exe` shims are blocked
 & $py -m staylens outreach send
 & $py -m staylens outreach assist           # contact forms and listing inboxes, by hand
 
-# 4. An owner bought the tour
+# 4. An owner bought the film or the tour
+& $py -m staylens film agoda:281425 --title "Villa Kayu Raja"   # workspace\leads\agoda-281425\video\full_*.mp4
 & $py -m staylens tours order --lead agoda:281425 --slug villa-kayu-raja --title "Villa Kayu Raja" `
     --owner-name "Made" --owner-email made@villakayuraja.example
 & $py -m staylens tours form                # or fill in the form at http://127.0.0.1:8765
@@ -194,9 +230,10 @@ Try it with the bundled sample (six CC0 panoramas from Poly Haven):
 |---|---|
 | `init`, `doctor [--probe]` | Write the config; check tools, sign-ins and settings |
 | `discover SOURCE` | Find leads (`-l` location or `-r` region, `-t` type, `-k` keywords, `-n` limit, `--min-price`, `--min-stars`) |
-| `add URL` | One Airbnb listing by its page address, listing page read (Agoda and Booking addresses carry no property id: use `discover`) |
-| `leads list`, `leads show ID` | Leads best first; everything known about one |
+| `add URL`, `add --photos PATH --name NAME`, `add --brief FILE` | A property by its Airbnb address or as photos from disk, with optional `--prompt`, `--note`, `--layout` (floor plan) (Agoda and Booking addresses carry no property id: use `discover`) |
+| `leads list`, `leads show ID`, `leads photos ID` | Leads best first; everything known about one; its photos with their numbers and a contact sheet |
 | `enrich`, `media`, `publish` | The three steps between a lead and a pitch; each takes lead ids or picks the best ready ones |
+| `film ID [--title NAME]` | The finished film for a sale, landscape and portrait, without the preview mark: `workspace\leads\<lead>\video\full_*.mp4`, for you to send to the owner |
 | `outreach draft / list / show / edit / approve / reject` | Write and review messages |
 | `outreach send`, `outreach assist` | Send approved emails; hand-send the other channels |
 | `outreach consent / optout / mark` | Record an opt-in, an opt-out, a reply or a sale |

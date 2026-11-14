@@ -39,6 +39,10 @@ export const ICONS = {
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>',
   ),
   warning: icon('<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.3"/>'),
+  map: icon(
+    '<path d="M3 6.5L9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  ),
+  sparkle: icon('<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>'),
 } as const;
 
 export type IconName = keyof typeof ICONS;

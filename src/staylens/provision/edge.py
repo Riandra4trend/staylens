@@ -285,6 +285,13 @@ class EdgeHost:
             )
         return token
 
+    def api_credentials(self, cwd: Path | None = None) -> tuple[str, str]:
+        """(account id, bearer token) for API calls made on the project's behalf, such as
+        Workers AI: the account that owns ``hosting.base_domain`` and the sign-in a deploy would
+        use. Needs prepare(); a fresh call returns a refreshed OAuth token."""
+        zone = self.resolve_zone(cwd)
+        return zone.account_id, self._api_token(self.whoami(cwd))
+
     def resolve_zone(self, cwd: Path | None = None) -> ZoneInfo:
         """The Cloudflare zone that holds ``hosting.base_domain`` and the account it belongs
         to, as seen by the sign-in a deploy would use. A deploy goes to that account and no

@@ -77,6 +77,29 @@ def test_preview_holds_film_tour_offers_and_the_way_out(tmp_path: Path) -> None:
     assert "film-9x16.mp4" not in html
 
 
+def test_a_finished_film_is_never_put_on_a_preview_page(tmp_path: Path) -> None:
+    records = media(tmp_path, tour=False)
+    video = tmp_path / "leads" / "agoda-7" / "video"
+    for name, data in (("full_1920x1080.mp4", b"mp4-sold"), ("full_1080x1920.mp4", b"mp4-sold")):
+        (video / name).write_bytes(data)
+    for aspect, name in (("16:9", "full_1920x1080.mp4"), ("9:16", "full_1080x1920.mp4")):
+        records[f"film:{aspect}"] = MediaRecord(
+            lead_id="agoda:7",
+            kind=f"film:{aspect}",
+            path=f"leads/agoda-7/video/{name}",
+            meta={},
+            created_at=NOW,
+        )
+
+    out = build_preview(
+        lead(), records, tmp_path, tmp_path / "p" / "tok", cfg(), expires_at=EXPIRES
+    )
+
+    assert (out / "film-16x9.mp4").read_bytes() == b"mp4-wide"
+    assert not (out / "film-9x16.mp4").exists()
+    assert all(path.read_bytes() != b"mp4-sold" for path in out.rglob("*") if path.is_file())
+
+
 def test_each_film_shows_its_own_poster_and_the_email_poster_always_exists(tmp_path: Path) -> None:
     records = media(tmp_path, tour=False)
     video = tmp_path / "leads" / "agoda-7" / "video"

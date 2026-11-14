@@ -43,6 +43,8 @@ TOUR_ID = "5b0e7c1e-3f0a-4c55-9d4e-0f6a2f8f7a11"
 OWNER_EMAIL = "made.owner@villa-senja.example"
 OWNER_NAME = "Made Wirawan"
 LEAD_ID = "lead-7f3a9c21"
+CONTEXT = "Owner says the garden wall is crumbling behind the pool"
+SURROUNDINGS = "Behind the camera a teak wardrobe and a door to the ensuite"
 TEMPLATE = f"""<!doctype html>
 <html lang="en">
   <head>
@@ -77,6 +79,8 @@ def media(tmp_path_factory: pytest.TempPathFactory) -> Path:
     lavfi(root, "testsrc2=s=1000x700", "rooms/kitchen.jpg")
     lavfi(root, "testsrc2=s=800x1200", "rooms/stairs.jpg")
     lavfi(root, "testsrc2=s=2048x1024", "pano.jpg")
+    lavfi(root, "color=c=white:s=640x400", "plan.png")
+    (root / "broken.png").write_text("this is not an image either", encoding="utf-8")
     lavfi(root, "testsrc2=s=1200x800", "not-a-pano.jpg")
     (root / "rooms" / "phone.jpg").write_bytes(
         with_exif_orientation((root / "rooms" / "living.jpg").read_bytes(), 6)
@@ -160,7 +164,13 @@ def built(
         booking_url="https://villa-senja.example/book", whatsapp="+62 812 3456 7890"
     )
     config = tour(
-        branding=TourBranding(background_color="#102030", logo="logo.svg"), contact=contact
+        living(plan_position=(0.25, 0.5), outdoor=False, surroundings=SURROUNDINGS),
+        terrace(generated=True, plan_position=(0.75, 0.2), outdoor=True),
+        branding=TourBranding(background_color="#102030", logo="logo.svg"),
+        contact=contact,
+        plan="plan.png",
+        ai_360=True,
+        context=CONTEXT,
     )
     out = tmp_path_factory.mktemp("sites") / "villa-senja"
     return build_site(config, media, out, cfg, dist=dist)
@@ -189,8 +199,39 @@ def test_site_holds_the_viewer_a_valid_manifest_and_every_image(built: TourBuild
     assert manifest.branding.logo is not None
     assert files[manifest.branding.logo].startswith(b"<svg")
 
-    assert built.file_count == len(files) == 9
+    assert built.file_count == len(files) == 10
     assert built.total_bytes == sum(len(data) for data in files.values())
+
+
+@pytest.mark.media
+def test_generated_flags_and_plan_positions_reach_the_manifest(built: TourBuild) -> None:
+    living_room, terrace_scene = built.manifest.scenes
+    assert (living_room.generated, living_room.plan_position) == (False, (0.25, 0.5))
+    assert (terrace_scene.generated, terrace_scene.plan_position) == (True, (0.75, 0.2))
+
+
+@pytest.mark.media
+def test_floor_plan_is_published_with_a_content_hash_name_and_its_size(
+    built: TourBuild, media: Path
+) -> None:
+    plan = built.manifest.plan
+    assert plan is not None
+    assert re.fullmatch(r"scenes/plan-[0-9a-f]{10}\.png", plan.image)
+    assert (plan.width, plan.height) == (640, 400)
+    assert (built.site_dir / plan.image).read_bytes() == (media / "plan.png").read_bytes()
+
+
+@pytest.mark.media
+def test_generated_scenes_are_not_flagged_when_disclosure_is_off(
+    media: Path, dist: Path, cfg: AppConfig, tmp_path: Path
+) -> None:
+    quiet = cfg.model_copy(update={"panorama": cfg.panorama.model_copy(update={"disclose": False})})
+    result = build_site(
+        tour(terrace(generated=True, links=[])), media, tmp_path / "s", quiet, dist=dist
+    )
+    assert [scene.generated for scene in result.manifest.scenes] == [False]
+    assert result.manifest.plan is None
+    assert b'"generated": false' in (tmp_path / "s" / "tour.json").read_bytes()
 
 
 @pytest.mark.media
@@ -231,8 +272,9 @@ def test_panorama_scene_is_a_full_unrestricted_sphere(built: TourBuild, cfg: App
 
 
 @pytest.mark.media
-def test_owner_and_lead_never_reach_the_published_files(built: TourBuild) -> None:
+def test_private_fields_never_reach_the_published_files(built: TourBuild) -> None:
     secrets = [OWNER_EMAIL, OWNER_NAME, LEAD_ID, "owner", "lead_id"]
+    secrets += [CONTEXT, SURROUNDINGS, "context", "ai_360", "surroundings", "outdoor"]
     for name, data in site_files(built.site_dir).items():
         if name.startswith("assets/"):
             continue  # the viewer bundle is the same for every tour
@@ -244,7 +286,8 @@ def test_owner_and_lead_never_reach_the_published_files(built: TourBuild) -> Non
 def test_every_url_is_relative_and_points_at_a_file_of_the_site(built: TourBuild) -> None:
     site = built.site_dir
     manifest = built.manifest
-    urls = [manifest.branding.logo or ""]
+    assert manifest.plan is not None
+    urls = [manifest.branding.logo or "", manifest.plan.image]
     for scene in manifest.scenes:
         urls += [scene.image, scene.thumb]
     page = (site / "index.html").read_text(encoding="utf-8")
@@ -521,6 +564,19 @@ def test_a_logo_outside_the_media_root_or_of_another_type_is_refused(
         config = tour(living(links=[]), branding=TourBranding(logo=logo))
         with pytest.raises(ConfigError, match=r"branding\.logo"):
             build_site(config, media, tmp_path / "site", cfg, dist=dist)
+    assert not (tmp_path / "site").exists()
+
+
+@pytest.mark.media
+def test_a_plan_outside_the_media_root_or_of_another_type_is_refused(
+    media: Path, dist: Path, cfg: AppConfig, tmp_path: Path
+) -> None:
+    for plan in ("../outside.jpg", "logo.svg", "notes.txt"):
+        with pytest.raises(ConfigError, match="plan"):
+            build_site(tour(living(links=[]), plan=plan), media, tmp_path / "site", cfg, dist=dist)
+    for plan, problem in (("missing.png", "does not exist"), ("broken.png", "broken.png")):
+        with pytest.raises(MediaError, match=rf"plan.*{problem}"):
+            build_site(tour(living(links=[]), plan=plan), media, tmp_path / "site", cfg, dist=dist)
     assert not (tmp_path / "site").exists()
 
 

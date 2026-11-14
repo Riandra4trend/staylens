@@ -2,19 +2,22 @@
 
 Listing photos carry no spatial information, so the generated tour is a guided sequence: each
 scene gets an arrow to the next and to the previous scene, and the scene list lets visitors
-jump anywhere. Arrow positions are nominal; the site builder moves them inside each photo's
-viewable range. An owner who supplies real 360 panoramas and tells where the doors are gets a
-spatial tour through the same config format.
+jump anywhere. A scene is the photo itself (looked around within its own field of view) or,
+when one was made, the 360 sphere generated around it. Arrow positions are nominal; the site
+builder moves them inside a photo's viewable range. A floor plan with scene positions turns
+the sequence into a map. An owner who supplies real 360 panoramas and tells where the doors
+are gets a spatial tour through the same config format.
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Mapping
 
 from staylens.config import AppConfig
 from staylens.schemas.leads import Listing
-from staylens.schemas.media import LocalPhoto, Storyboard
+from staylens.schemas.media import LocalPanorama, LocalPhoto, Storyboard
 from staylens.schemas.tour import (
     SLUG_MAX,
     SLUG_MIN,
@@ -67,10 +70,14 @@ def config_from_lead(
     owner: TourOwner | None = None,
     contact: TourContact | None = None,
     subtitle: str | None = None,
+    spheres: Mapping[int, LocalPanorama] | None = None,
+    positions: Mapping[int, tuple[float, float]] | None = None,
+    plan: str | None = None,
 ) -> TourConfig:
-    """Tour over the storyboard's shots. Scene sources are the photos' paths relative to the
-    lead directory, which is the media root to build with. ``subtitle`` replaces the
-    storyboard's tagline."""
+    """Tour over the storyboard's shots. Scene sources are paths relative to the lead
+    directory, which is the media root to build with: the photo, or its 360 sphere when
+    ``spheres`` has one (a generated scene). ``positions`` place scenes on the floor plan
+    ``plan``. ``subtitle`` replaces the storyboard's tagline."""
     by_index = {photo.index: photo for photo in photos}
     shots = [shot for shot in storyboard.shots if shot.photo in by_index]
     if max_scenes is not None:
@@ -98,15 +105,33 @@ def config_from_lead(
                     label=shots[position - 1].label,
                 )
             )
-        scenes.append(
-            TourScene(
-                id=ids[position],
-                title=shot.label,
-                kind="flat",
-                source=by_index[shot.photo].path,
-                links=links,
+        sphere = spheres.get(shot.photo) if spheres else None
+        on_plan = positions.get(shot.photo) if positions else None
+        if sphere is not None:
+            scenes.append(
+                TourScene(
+                    id=ids[position],
+                    title=shot.label,
+                    kind="equirect",
+                    source=sphere.path,
+                    links=links,
+                    initial_yaw=sphere.photo_yaw,
+                    initial_pitch=sphere.photo_pitch,
+                    generated=True,
+                    plan_position=on_plan,
+                )
             )
-        )
+        else:
+            scenes.append(
+                TourScene(
+                    id=ids[position],
+                    title=shot.label,
+                    kind="flat",
+                    source=by_index[shot.photo].path,
+                    links=links,
+                    plan_position=on_plan,
+                )
+            )
     place = ", ".join(part for part in (listing.city, listing.region) if part) or None
     return TourConfig(
         slug=slug,
@@ -118,4 +143,5 @@ def config_from_lead(
         contact=contact or TourContact(),
         owner=owner,
         lead_id=listing.lead_id,
+        plan=plan,
     )

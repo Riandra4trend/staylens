@@ -26,6 +26,7 @@ from pydantic import Field
 from staylens.config import AppConfig
 from staylens.errors import MediaError, ReasoningError
 from staylens.reasoning.engine import ReasoningEngine
+from staylens.schemas.brief import LeadBrief, PhotoNote
 from staylens.schemas.common import LenientModel
 from staylens.schemas.leads import Listing, PropertyType, RoomKind
 from staylens.schemas.media import LocalPhoto, Motion, Shot, Storyboard
@@ -316,7 +317,12 @@ def heuristic_storyboard(listing: Listing, photos: list[LocalPhoto], cfg: AppCon
 
 
 def build_prompt(
-    listing: Listing, photos: list[LocalPhoto], cfg: AppConfig, *, with_sheet: bool
+    listing: Listing,
+    photos: list[LocalPhoto],
+    cfg: AppConfig,
+    *,
+    with_sheet: bool,
+    brief: LeadBrief | None = None,
 ) -> str:
     most = min(cfg.video.full_shots, len(photos))
     facts = [f"Name: {listing.name}"]
@@ -343,11 +349,35 @@ def build_prompt(
         if with_sheet
         else ""
     )
+    owner = ""
+    if brief is not None and (brief.prompt or brief.layout_note or brief.notes):
+        lines = []
+        if brief.prompt:
+            lines.append("About the property: " + _shorten(brief.prompt, DESCRIPTION_EXCERPT))
+        if brief.layout_note:
+            lines.append("Layout: " + _shorten(brief.layout_note, DESCRIPTION_EXCERPT))
+        by_source = {photo.url: photo.index for photo in photos}
+        for note in brief.notes:
+            index = note.photo if note.photo is not None else by_source.get(note.source or "")
+            if index is None:
+                continue
+            words = " | ".join(
+                _clean(part) for part in (note.room, note.caption, note.note) if part
+            )
+            if words:
+                lines.append(f"Photo {index}: {words}")
+        owner = (
+            "## From the owner (room names, captions and notes; use their room names for "
+            "the photos they named, and their facts over your guesses)\n"
+            + "\n".join(lines)
+            + "\n\n"
+        )
     return (
         "## Listing\n" + "\n".join(facts) + "\n\n"
         "## Photos (index | size | room hint from the source | source caption)\n"
         + "\n".join(rows)
         + "\n\n"
+        + owner
         + sheet
         + "## Task\n"
         f"Plan the film: choose between {MIN_SHOTS} and {most} shots.\n"
@@ -493,25 +523,74 @@ def _from_plan(plan: StoryboardPlan) -> Storyboard:
 # ---------------------------------------------------------------- entry point
 
 
+def brief_storyboard(
+    listing: Listing, photos: list[LocalPhoto], brief: LeadBrief, cfg: AppConfig
+) -> Storyboard | None:
+    """The storyboard the owner laid out: the noted photos in the order of the notes, with
+    their room names and captions. None when fewer than ``MIN_SHOTS`` notes match a photo."""
+    by_index = {photo.index: photo for photo in photos}
+    by_source = {photo.url: photo for photo in photos}
+    picked: list[tuple[LocalPhoto, PhotoNote]] = []
+    for note in brief.notes:
+        if note.photo is not None:
+            photo = by_index.get(note.photo)
+        else:
+            photo = by_source.get(note.source or "")
+        if photo is None or any(photo.index == seen.index for seen, _ in picked):
+            continue
+        picked.append((photo, note))
+    picked = picked[: cfg.video.full_shots]
+    if len(picked) < MIN_SHOTS:
+        return None
+    base = heuristic_storyboard(listing, [photo for photo, _ in picked], cfg)
+    kind = TYPE_LABELS.get(listing.property_type) if listing.property_type else None
+    unknown_label = f"The {kind.lower()}" if kind else "The property"
+    motions = _motions([photo for photo, _ in picked])
+    shots: list[Shot] = []
+    for position, ((photo, note), motion) in enumerate(zip(picked, motions, strict=True)):
+        named = _clean(note.room or "")
+        room = classify_room(named) or room_of(photo)
+        shots.append(
+            Shot(
+                photo=photo.index,
+                room=room,
+                label=_shorten(named, LABEL_MAX) or ROOM_LABELS.get(room, unknown_label),
+                caption=_shorten(note.caption or "", CAPTION_MAX),
+                motion=motion,
+                duration_s=_duration(position),
+            )
+        )
+    return base.model_copy(update={"shots": shots, "source": "brief"})
+
+
 def build_storyboard(
     listing: Listing,
     photos: list[LocalPhoto],
     engine: ReasoningEngine | None,
     cfg: AppConfig,
     lead_dir: Path,
+    brief: LeadBrief | None = None,
 ) -> Storyboard:
-    """Plan the film for ``listing`` and write it to ``lead_dir/video/storyboard.json``."""
+    """Plan the film for ``listing`` and write it to ``lead_dir/video/storyboard.json``. A
+    brief that fixes the order (``follow_order``) is followed as it is; otherwise its notes
+    go to the model as the owner's words."""
     if not photos:
         raise MediaError(f"{listing.lead_id}: a storyboard needs photos, there are none")
     storyboard: Storyboard | None = None
-    if engine is not None and engine.is_llm:
+    if brief is not None and brief.follow_order:
+        storyboard = brief_storyboard(listing, photos, brief, cfg)
+        if storyboard is not None:
+            log.info(
+                "%s: storyboard from the brief (%d shots)", listing.lead_id, len(storyboard.shots)
+            )
+    if storyboard is None and engine is not None and engine.is_llm:
         with_sheet = engine.can_see_images
         images = [contact_sheet(photos, lead_dir, cfg)] if with_sheet else []
         try:
             result = engine.call(
                 TASK,
                 SYSTEM_PROMPT,
-                build_prompt(listing, photos, cfg, with_sheet=with_sheet),
+                build_prompt(listing, photos, cfg, with_sheet=with_sheet, brief=brief),
                 StoryboardPlan,
                 validate=lambda plan: plan_problems(plan, listing, photos, cfg),
                 images=images,

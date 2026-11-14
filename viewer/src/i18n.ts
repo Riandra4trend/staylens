@@ -40,6 +40,11 @@ export interface Strings {
   readonly website: string;
   readonly opensNewTab: string;
   readonly logoAlt: (title: string) => string;
+  readonly generated: string;
+  readonly plan: string;
+  readonly planShow: string;
+  readonly planHide: string;
+  readonly planHere: (scene: string) => string;
 }
 
 const en: Strings = {
@@ -76,6 +81,11 @@ const en: Strings = {
   website: 'Website',
   opensNewTab: 'opens in a new tab',
   logoAlt: (title) => `${title} logo`,
+  generated: 'Areas outside the original photo are AI-generated',
+  plan: 'Floor plan',
+  planShow: 'Show the floor plan',
+  planHide: 'Hide the floor plan',
+  planHere: (scene) => `${scene}, you are here`,
 };
 
 const id: Strings = {
@@ -113,6 +123,11 @@ const id: Strings = {
   website: 'Situs web',
   opensNewTab: 'terbuka di tab baru',
   logoAlt: (title) => `Logo ${title}`,
+  generated: 'Area di luar foto asli dibuat AI',
+  plan: 'Denah',
+  planShow: 'Tampilkan denah',
+  planHide: 'Sembunyikan denah',
+  planHere: (scene) => `${scene}, Anda di sini`,
 };
 
 const STRINGS: Record<Locale, Strings> = { en, id };

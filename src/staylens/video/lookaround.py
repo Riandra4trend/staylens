@@ -1,4 +1,5 @@
-"""Look-around camera paths: how far a virtual camera may turn inside one ordinary photo.
+"""Look-around camera paths: how far a virtual camera may turn inside one ordinary photo, and
+how it turns inside a full 360 sphere made from one.
 
 Geometry
 --------
@@ -43,6 +44,15 @@ the frame during one shot is as fast as a calm film gets). When even the narrowe
 sweep less than ``MIN_SWEEP`` of itself the turn would read as a twitch, and the shot degrades
 to a gentle push-in. Pushes zoom between two windows on the photo's centre; the focal length
 is interpolated geometrically so the zoom speed looks constant.
+
+Spheres
+-------
+A 360 x 180 degree equirectangular sphere has content in every direction, so nothing limits
+the turn. The window is the nominal one for the output shape, the camera starts centred on the
+real photo (``photo_yaw``, ``photo_pitch``) and turns horizontally by a fixed sweep: the room
+is revealed around the photo instead of a crop sliding across it. Every motion becomes such a
+turn; the requested one only picks the direction (``sphere_turn``). Tilting would mostly show
+generated ceiling or floor, and a zoom inside a sphere is just a crop.
 """
 
 from __future__ import annotations
@@ -63,6 +73,8 @@ GENTLE_PUSH_RATIO = 1.12  # ... of the push a turn degrades to
 REFERENCE_ASPECT = (16, 9)  # the output shape view_hfov is quoted for
 
 _BISECTION_STEPS = 40
+
+SPHERE_H_FOV, SPHERE_V_FOV = 360.0, 180.0  # what a sphere path records as its "photo" extents
 
 
 @dataclass(frozen=True)
@@ -253,3 +265,31 @@ def plan_camera_path(
     if motion == "tilt_up":
         return path(motion, pose(scale, pitch=-half), pose(scale, pitch=half))
     return path(motion, pose(scale, pitch=half), pose(scale, pitch=-half))
+
+
+def sphere_turn(motion: Motion) -> int:
+    """Direction of the turn a sphere shot makes for ``motion``: +1 to the right, -1 to the
+    left. Motions that move forwards or upwards turn right, their opposites left, so a
+    storyboard's alternating motions still alternate."""
+    return 1 if motion in ("pan_right", "push_in", "tilt_up") else -1
+
+
+def plan_sphere_path(
+    out_width: int,
+    out_height: int,
+    motion: Motion,
+    *,
+    photo_yaw: float,
+    photo_pitch: float,
+    view_hfov: float,
+    sweep_deg: float,
+) -> CameraPath:
+    """The camera path for one shot rendered from a sphere: the nominal window starts on the
+    photo's centre and turns ``sweep_deg`` in the direction ``sphere_turn`` picks. The end yaw
+    is not wrapped into [-180, 180]; whoever drives the renderer does that."""
+    tx, ty = view_half_extents(out_width, out_height, view_hfov)
+    direction = sphere_turn(motion)
+    start = CameraPose(photo_yaw, photo_pitch, _fov(tx), _fov(ty))
+    end = CameraPose(photo_yaw + direction * sweep_deg, photo_pitch, start.h_fov, start.v_fov)
+    actual: Motion = "pan_right" if direction > 0 else "pan_left"
+    return CameraPath(actual, motion, start, end, SPHERE_H_FOV, SPHERE_V_FOV)

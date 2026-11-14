@@ -60,6 +60,27 @@ class TourScene(Model):
     hotspots: list[TourHotspot] = Field(default_factory=list)
     initial_yaw: float = Field(default=0.0, ge=-180, le=180)
     initial_pitch: float = Field(default=0.0, ge=-90, le=90)
+    generated: bool = Field(
+        default=False,
+        description="A sphere whose areas outside the original photo were generated",
+    )
+    plan_position: tuple[float, float] | None = Field(
+        default=None, description="Where the camera stood on the floor plan, as 0..1 fractions"
+    )
+    outdoor: bool | None = Field(default=None, description="For generating the surroundings")
+    surroundings: str | None = Field(
+        default=None,
+        max_length=600,
+        description="What lies around the camera beyond the photo, for generating it; never "
+        "published",
+    )
+
+    @field_validator("plan_position")
+    @classmethod
+    def _on_the_plan(cls, value: tuple[float, float] | None) -> tuple[float, float] | None:
+        if value is not None and not all(0.0 <= part <= 1.0 for part in value):
+            raise ValueError("plan_position must be two fractions between 0 and 1")
+        return value
 
 
 class TourBranding(Model):
@@ -122,6 +143,21 @@ class TourConfig(Model):
     autorotate: bool = True
     owner: TourOwner | None = None
     lead_id: str | None = Field(default=None, description="Lead this tour was built for, if any")
+    plan: str | None = Field(
+        default=None,
+        description="Floor plan image (PNG/JPEG/WebP) relative to the media root, shown as a map "
+        "with the scenes that have a plan_position",
+    )
+    ai_360: bool = Field(
+        default=False,
+        description="Before building, turn every flat scene into a full 360 sphere whose "
+        "surroundings are generated (panorama.*); the scenes are marked as generated",
+    )
+    context: str | None = Field(
+        default=None,
+        max_length=2000,
+        description="What the generator should know about the property; never published",
+    )
 
     @field_validator("slug")
     @classmethod
@@ -175,6 +211,18 @@ class ManifestScene(Model):
     hotspots: list[TourHotspot] = Field(default_factory=list)
     initial_yaw: float = 0.0
     initial_pitch: float = 0.0
+    generated: bool = Field(
+        default=False, description="Only the photo area is real; the viewer says so"
+    )
+    plan_position: tuple[float, float] | None = None
+
+
+class ManifestPlan(Model):
+    """The floor plan shown as a map: image URL relative to tour.json and its pixel size."""
+
+    image: str
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
 
 
 class ManifestBranding(Model):
@@ -198,6 +246,7 @@ class TourManifest(Model):
     branding: ManifestBranding
     contact: TourContact
     autorotate: bool = True
+    plan: ManifestPlan | None = None
     generated_at: datetime = Field(default_factory=utcnow)
 
 

@@ -26,6 +26,7 @@ import {
   type ManifestScene,
   type TourManifest,
 } from './manifest';
+import { PlanMap } from './plan';
 import { Stage, WebGLMissingError, type EdgeLink } from './stage';
 
 const NOTICE_MS = 4000;
@@ -191,11 +192,35 @@ function startTour(manifest: TourManifest): void {
   );
   sceneError.hidden = true;
   const announcer = el('div', { class: 'sr-only', 'aria-live': 'polite' });
-  const stageBox = el('main', { class: 'stage' }, view, edgeLeft, edgeRight, hud, notice, sceneError);
+  // Shown while the current scene's sphere was generated around the photo; plain text that
+  // is always readable, but small and out of the way of the controls.
+  const generatedNote = el(
+    'p',
+    { class: 'ai-note', role: 'note' },
+    html(ICONS.sparkle, 'ai-note__icon'),
+    el('span', {}, text.generated),
+  );
+  generatedNote.hidden = true;
+  const stageBox = el(
+    'main',
+    { class: manifest.preview ? 'stage stage--preview' : 'stage' },
+    view,
+    edgeLeft,
+    edgeRight,
+    generatedNote,
+    hud,
+    notice,
+    sceneError,
+  );
   if (manifest.preview) {
     stageBox.append(
       el('div', { class: 'ribbon', role: 'note', 'aria-label': text.previewNote }, text.preview),
     );
+  }
+  const plan =
+    manifest.plan === null ? null : new PlanMap(manifest, text, (id) => void stage.goTo(id));
+  if (plan !== null) {
+    stageBox.append(plan.element);
   }
 
   const parts: HTMLElement[] = [buildHeader(manifest, text)];
@@ -223,13 +248,18 @@ function startTour(manifest: TourManifest): void {
   const stage = new Stage(view, manifest, text, {
     sceneLoading: () => {
       sceneError.hidden = true;
+      generatedNote.hidden = true;
       failedScene = null;
     },
     sceneShown: (scene) => {
       const position = manifest.scenes.indexOf(scene) + 1;
       sceneTitle.textContent = scene.title;
       sceneCount.textContent = text.sceneCount(position, manifest.scenes.length);
-      announcer.textContent = text.nowShowing(scene.title);
+      generatedNote.hidden = !scene.generated;
+      plan?.setCurrent(scene.id);
+      announcer.textContent = scene.generated
+        ? `${text.nowShowing(scene.title)}. ${text.generated}.`
+        : text.nowShowing(scene.title);
       if (window.location.hash !== `#${scene.id}`) {
         window.history.replaceState(null, '', `#${scene.id}`);
       }
@@ -298,6 +328,7 @@ function startTour(manifest: TourManifest): void {
     if (event.key === 'Escape') {
       stage.closeCard();
       stage.closeGallery();
+      plan?.closeFromKeyboard();
     }
   });
   window.addEventListener('hashchange', () => {

@@ -35,13 +35,15 @@ flowchart LR
 | `enrich/` | From a property's own website to the business address a sales enquiry may go to |
 | `scoring.py` | Deterministic 0 to 100 score with a reason per part: fit, standard, material, reach |
 | `reasoning/` | The agent CLI as a JSON-answering function: strict schema, validation with bounded repair, response cache, budgets, quota handling |
-| `video/` | Photo preparation, storyboard, camera-path geometry, FFmpeg rendering, QA of the result |
-| `tour/` | Reprojection of photos onto the sphere, the static site builder, tours drafted from a storyboard |
+| `video/` | Photo preparation (downloads and files from disk), storyboard (planned, or laid out by the owner's brief), camera-path geometry for photos and for 360 spheres, FFmpeg rendering, QA of the result |
+| `panorama/` | 360 spheres from single photos: the photo on a 2:1 canvas, Workers AI completes it, the real photo goes back on top colour-matched; `context.py` works out what surrounds each camera from all photos, the floor plan and the owner's notes |
+| `brief.py` | A property given as photos from disk or by address, with the owner's prompt, photo notes and floor plan (`<lead>/brief.json`) |
+| `tour/` | Reprojection of photos onto the sphere, the static site builder (generated-scene labels, the floor plan map), tours drafted from a storyboard and its spheres |
 | `previews.py` | The private landing page per lead: film, preview tour, the two offers |
 | `outreach/` | Markets and compliance decisions, message composition, mail providers, guarded sending, assisted hand-sending |
 | `provision/` | Slugs, the private repository per tour, the edge deploy directory and Cloudflare sign-in, the resumable step runner |
 | `pipeline.py`, `cli.py`, `orderform.py`, `report.py`, `doctor.py` | Orchestration and the three operator surfaces: commands, the local order form, `review.html` |
-| `viewer/` | Static tour viewer (TypeScript, Vite, Photo Sphere Viewer). Loads `./tour.json`; no third-party requests |
+| `viewer/` | Static tour viewer (TypeScript, Vite, Photo Sphere Viewer). Loads `./tour.json`; labels generated scenes; shows the floor plan as a map of the rooms; no third-party requests |
 | `edge/` | The Worker: `Host` header to site directory, headers, range requests, the end date of each preview |
 
 ## Design decisions

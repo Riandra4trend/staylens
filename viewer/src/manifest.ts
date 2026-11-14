@@ -47,6 +47,16 @@ export interface ManifestScene {
   readonly hotspots: readonly TourHotspot[];
   readonly initial_yaw: number;
   readonly initial_pitch: number;
+  /** Only the photo area is real; the rest of the sphere was generated. */
+  readonly generated: boolean;
+  /** Where the camera stood on the floor plan, as fractions of its width and height. */
+  readonly plan_position: readonly [number, number] | null;
+}
+
+export interface ManifestPlan {
+  readonly image: string;
+  readonly width: number;
+  readonly height: number;
 }
 
 export interface ManifestBranding {
@@ -78,6 +88,7 @@ export interface TourManifest {
   readonly branding: ManifestBranding;
   readonly contact: TourContact;
   readonly autorotate: boolean;
+  readonly plan: ManifestPlan | null;
 }
 
 /** tour.json does not match the contract; `message` names the offending field. */
@@ -192,6 +203,28 @@ function range(value: unknown, path: string, min: number, max: number): [number,
   return [low, high];
 }
 
+function planPosition(value: unknown, path: string): [number, number] | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (!Array.isArray(value) || value.length !== 2) {
+    fail(path, 'must be [x, y] or null');
+  }
+  return [number(value[0], `${path}[0]`, 0, 1), number(value[1], `${path}[1]`, 0, 1)];
+}
+
+function plan(value: unknown, path: string): ManifestPlan | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  const raw = object(value, path);
+  return {
+    image: relativeUrl(raw['image'], `${path}.image`),
+    width: integer(raw['width'], `${path}.width`, 1),
+    height: integer(raw['height'], `${path}.height`, 1),
+  };
+}
+
 function panoData(value: unknown, path: string): PanoData {
   const raw = object(value, path);
   const pano: PanoData = {
@@ -250,6 +283,8 @@ function scene(value: unknown, path: string): ManifestScene {
     hotspots,
     initial_yaw: number(raw['initial_yaw'] ?? 0, `${path}.initial_yaw`, -180, 180),
     initial_pitch: number(raw['initial_pitch'] ?? 0, `${path}.initial_pitch`, -90, 90),
+    generated: flag(raw['generated'], `${path}.generated`, false),
+    plan_position: planPosition(raw['plan_position'], `${path}.plan_position`),
   };
 }
 
@@ -337,6 +372,7 @@ export function validateManifest(data: unknown): TourManifest {
     },
     contact: contact(raw['contact'], 'contact'),
     autorotate: flag(raw['autorotate'], 'autorotate', true),
+    plan: plan(raw['plan'], 'plan'),
   };
 }
 

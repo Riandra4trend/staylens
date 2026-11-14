@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import json
 import uuid
 from collections.abc import Callable
@@ -14,11 +15,14 @@ import pytest
 from staylens.config import AppConfig
 from staylens.errors import FetchError, MailerError, ProvisionError
 from staylens.fetch.http import HttpFetcher
+from staylens.media.ffmpeg import run_ffmpeg
+from staylens.panorama import PanoramaMaker, SceneContext
 from staylens.provision import CommandResult
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
 from staylens.provision.runner import STEPS, ProvisionDeps, create_order, run_tour
 from staylens.schemas.leads import Listing, PreviewRecord
+from staylens.schemas.media import LocalPanorama, LocalPhoto
 from staylens.schemas.outreach import OutgoingEmail, SendResult
 from staylens.schemas.tour import TourConfig, TourRecord
 from staylens.storage.db import Registry
@@ -319,6 +323,102 @@ def test_media_makes_the_order_self_contained(
     assert {path.name for path in media_dir.rglob("*") if path.is_file()} == {
         "pool.jpg", "suite.png", "view.jpg", "logo.png",
     }  # fmt: skip
+
+
+class FakeSpheres:
+    """Stands in for PanoramaMaker: writes one sphere file per photo, records the contexts."""
+
+    def __init__(self) -> None:
+        self.made: list[tuple[str, SceneContext, float | None]] = []
+
+    def make(
+        self,
+        photo: LocalPhoto,
+        root: Path,
+        context: SceneContext,
+        *,
+        hfov: float | None = None,
+        pitch: float = 0.0,
+    ) -> LocalPanorama:
+        self.made.append((photo.path, context, hfov))
+        path = f"panoramas/{Path(photo.path).stem}.jpg"
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes(JPEG)
+        (root / "panoramas" / f"{Path(photo.path).stem}.json").write_text("{}", encoding="utf-8")
+        return LocalPanorama(
+            photo=photo.index,
+            path=path,
+            width=4096,
+            height=2048,
+            photo_hfov=hfov or 90.0,
+            photo_vfov=61.9,
+            model="fake",
+            prompt="fake",
+        )
+
+
+@pytest.mark.media
+def test_an_ai_360_order_gets_generated_spheres_and_its_floor_plan(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory, workspace: Workspace
+) -> None:
+    for name in ("pool.jpg", "Suite.PNG"):  # probed, so they must be real images
+        run_ffmpeg(
+            "ffmpeg",
+            ["-f", "lavfi", "-i", "color=c=teal:s=300x200", "-frames:v", "1", f"photos/{name}"],
+            cwd=media_root,
+        )
+    scenes = [
+        {"id": "pool", "title": "Pool", "source": "photos/pool.jpg", "hfov": 100},
+        {
+            "id": "suite",
+            "title": "Suite",
+            "source": "photos/Suite.PNG",
+            "surroundings": "The bathroom door is behind the camera",
+        },
+    ]
+    tour_id = order(
+        world,
+        db,
+        media_root,
+        make_tour,
+        scenes=scenes,
+        ai_360=True,
+        context="A stone villa on a hill",
+        plan="brand.png",
+    ).tour_id
+    spheres = FakeSpheres()
+    deps = dataclasses.replace(world.deps(), panoramas=cast(PanoramaMaker, spheres))
+
+    record = run_tour(db, tour_id, deps, sleep=world.sleeps.append)
+
+    assert record.status == "live", record.error
+    media_dir = workspace.tour_dir("villa-sol") / "media"
+    assert [(scene.kind, scene.source, scene.generated) for scene in record.config.scenes] == [
+        ("equirect", "panoramas/pool.jpg", True),
+        ("equirect", "panoramas/suite.jpg", True),
+    ]
+    assert record.config.plan == "plan.png"
+    assert (media_dir / "plan.png").read_bytes() == PNG
+    pool, suite = spheres.made
+    assert (pool[0], pool[1].outdoor, pool[2]) == ("scenes/pool.jpg", True, 100)
+    assert (suite[1].title, suite[1].outdoor) == ("Suite", False)
+    assert suite[1].surroundings == "The bathroom door is behind the camera"
+    assert suite[1].property_context == "A stone villa on a hill"
+    assert {path.relative_to(media_dir).as_posix() for path in media_dir.rglob("*.jpg")} == {
+        "panoramas/pool.jpg", "panoramas/suite.jpg",
+    }  # fmt: skip
+
+
+def test_an_ai_360_order_without_the_panorama_maker_fails_at_media(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory
+) -> None:
+    tour_id = order(world, db, media_root, make_tour, ai_360=True).tour_id
+
+    record = world.run(db, tour_id)
+
+    assert record.status == "failed"
+    assert "panorama.enabled is off" in (record.error or "")
+    assert statuses(db, tour_id)["build"] == "pending"
 
 
 def test_the_owner_is_told_the_live_url(

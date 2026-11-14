@@ -22,11 +22,15 @@ Design decisions:
   that keeps the 56 px arrow and its label fully on screen when the view is at its limit.
   Generated tours place arrows at nominal angles without knowing the range; panoramas need no
   such correction.
-- What the order names (tour id, contact email, image sources, logo) is checked before any
-  image is processed. The site is then written into a sibling directory and swapped in at
-  the end, so a failed build leaves the previous site untouched.
-- The manifest is built field by field from the config: ``owner`` and ``lead_id`` have no
-  counterpart in ``TourManifest`` and never reach an output file.
+- What the order names (tour id, contact email, image sources, logo, floor plan) is checked
+  before any image is processed. The site is then written into a sibling directory and swapped
+  in at the end, so a failed build leaves the previous site untouched.
+- The manifest is built field by field from the config: ``owner``, ``lead_id``, ``context``,
+  ``ai_360`` and the scenes' ``outdoor`` and ``surroundings`` have no counterpart in
+  ``TourManifest`` and never reach an output file. A scene's ``generated`` flag is published
+  only while ``panorama.disclose`` is on; the viewer labels such scenes.
+- The floor plan is copied unchanged (content-hash name, like the logo) and its pixel size is
+  probed, so the viewer can place the scenes' plan positions on it without loading it first.
 """
 
 from __future__ import annotations
@@ -54,6 +58,7 @@ from staylens.fetch.http import HttpFetcher
 from staylens.media.ffmpeg import probe_image, resolve_tool, run_ffmpeg
 from staylens.schemas.tour import (
     ManifestBranding,
+    ManifestPlan,
     ManifestScene,
     PanoData,
     TourConfig,
@@ -98,6 +103,7 @@ LINK_MARGIN_BOTTOM = 7.0  # the arrow's label hangs below it
 HOTSPOT_MARGIN = 4.0
 
 LOGO_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+PLAN_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 THUMB_ASPECT = 1.5
 PANO_THUMB_HFOV = 100.0
 META_DESCRIPTION_LENGTH = 300
@@ -236,6 +242,18 @@ def _locate_logo(config: TourConfig, media_root: Path) -> Path | None:
         raise ConfigError(f"branding.logo: {logo!r} is not a PNG, JPEG, WebP or SVG file")
     if not path.is_file():
         raise MediaError(f"branding.logo: {logo!r} does not exist in {media_root}")
+    return path
+
+
+def _locate_plan(config: TourConfig, media_root: Path) -> Path | None:
+    plan = config.plan
+    if plan is None:
+        return None
+    path = _inside(media_root, plan, "plan")
+    if path.suffix.lower() not in PLAN_SUFFIXES:
+        raise ConfigError(f"plan: {plan!r} is not a PNG, JPEG or WebP file")
+    if not path.is_file():
+        raise MediaError(f"plan: {plan!r} does not exist in {media_root}")
     return path
 
 
@@ -418,6 +436,8 @@ def _build_scene(
         hotspots=hotspots,
         initial_yaw=scene.initial_yaw,
         initial_pitch=scene.initial_pitch,
+        generated=scene.generated and cfg.panorama.disclose,
+        plan_position=scene.plan_position,
     )
 
 
@@ -428,6 +448,27 @@ def _copy_logo(logo: Path | None, scenes_dir: Path) -> str | None:
     target = scenes_dir / f"logo-{digest}{logo.suffix.lower()}"
     shutil.copyfile(logo, target)
     return f"{SCENES_DIR}/{target.name}"
+
+
+def _probe_plan(plan: Path | None, cfg: AppConfig) -> tuple[int, int] | None:
+    if plan is None:
+        return None
+    try:
+        info = probe_image(cfg.tools.ffprobe, plan)
+    except MediaError as exc:
+        raise MediaError(f"plan ({plan.name}): {exc}") from exc
+    return info.width, info.height
+
+
+def _copy_plan(
+    plan: Path | None, size: tuple[int, int] | None, scenes_dir: Path
+) -> ManifestPlan | None:
+    if plan is None or size is None:
+        return None
+    digest = hashlib.sha256(plan.read_bytes()).hexdigest()[:HASH_LENGTH]
+    target = scenes_dir / f"plan-{digest}{plan.suffix.lower()}"
+    shutil.copyfile(plan, target)
+    return ManifestPlan(image=f"{SCENES_DIR}/{target.name}", width=size[0], height=size[1])
 
 
 # ---------------------------------------------------------------- page head
@@ -513,11 +554,13 @@ def build_site(
         raise ConfigError(f"contact.email {email!r} is not an email address")
     sources = [_locate_source(scene, media_root, http) for scene in config.scenes]
     logo = _locate_logo(config, media_root)
+    plan = _locate_plan(config, media_root)
     try:
         resolve_tool(cfg.tools.ffmpeg)
         resolve_tool(cfg.tools.ffprobe)
     except ToolNotFoundError as exc:
         raise ToolNotFoundError(f"building a tour needs ffmpeg and ffprobe: {exc}") from exc
+    plan_size = _probe_plan(plan, cfg)
     viewer = dist if dist is not None else viewer_dist(npm=cfg.tools.npm)
     template = _read_template(viewer)
 
@@ -560,6 +603,7 @@ def build_site(
             ),
             contact=config.contact,
             autorotate=config.autorotate,
+            plan=_copy_plan(plan, plan_size, scenes_dir),
         )
         (built / "index.html").write_text(
             template.replace(HEAD_MARKER, render_head(manifest)), encoding="utf-8", newline="\n"

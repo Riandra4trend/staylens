@@ -13,7 +13,10 @@ from staylens.config import (
     load_env_file,
     parse_set_options,
 )
+from staylens.errors import MediaError, ProvisionError
 from staylens.fetch.http import HttpFetcher
+from staylens.panorama import PanoramaMaker, WorkersAiGenerator
+from staylens.provision.edge import EdgeHost
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.storage.db import Registry
 from staylens.storage.workspace import Workspace
@@ -47,6 +50,30 @@ class App:
     @cached_property
     def engine(self) -> ReasoningEngine:
         return ReasoningEngine(self.cfg.reasoning, self.db, self.workspace.reasoning_dir)
+
+    @cached_property
+    def panoramas(self) -> PanoramaMaker:
+        """Makes 360 spheres with the Workers AI model of the Cloudflare account that owns
+        ``hosting.base_domain``, signed in the way deploys are."""
+        generator = WorkersAiGenerator(
+            self._cloudflare_credentials,
+            self.cfg.panorama.model,
+            timeout_s=self.cfg.panorama.timeout_s,
+        )
+        return PanoramaMaker(self.cfg, generator)
+
+    def _cloudflare_credentials(self) -> tuple[str, str]:
+        edge = EdgeHost(self.cfg, self.workspace)
+        hosts = [tour.hostname for tour in self.db.list_tours(status="live") if tour.hostname]
+        try:
+            edge.prepare(hosts, self.db.list_previews())
+            return edge.api_credentials()
+        except ProvisionError as exc:
+            raise MediaError(
+                f"360 spheres are made with Workers AI in the Cloudflare account of "
+                f"{self.cfg.hosting.base_domain or 'hosting.base_domain'}: {exc}. Or set "
+                "panorama.enabled: false to work from the photos alone"
+            ) from exc
 
     def close(self) -> None:
         if "http" in self.__dict__:

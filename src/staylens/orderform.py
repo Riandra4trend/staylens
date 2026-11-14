@@ -102,6 +102,7 @@ def scenes_from_uploads(items: list[dict[str, Any]]) -> list[TourScene]:
                 kind=item.get("kind") or "flat",
                 source=str(item["file"]),
                 links=links,
+                surroundings=str(item.get("around") or "").strip()[:600] or None,
             )
         )
     return scenes
@@ -122,6 +123,7 @@ class OrderService:
             "mode": hosting.mode,
             "repo_prefix": github.repo_prefix,
             "github_owner": github.owner,
+            "panorama_enabled": self.app.cfg.panorama.enabled,
         }
 
     def slug_state(self, slug: str) -> dict[str, Any]:
@@ -187,6 +189,7 @@ class OrderService:
                 contact=contact,
                 title=str(form.get("title") or "") or None,
                 subtitle=str(form.get("subtitle") or "") or None,
+                with_spheres=bool(form.get("ai_360", True)),
             )
         else:
             session = str(form.get("upload_session") or "")
@@ -200,6 +203,9 @@ class OrderService:
                 primary_color=str(form.get("primary_color") or TourBranding().primary_color),
                 accent_color=str(form.get("accent_color") or TourBranding().accent_color),
             )
+            plan = form.get("plan_file") or None
+            if plan is not None and safe_file_name(str(plan)) != plan:
+                raise ValueError(f"unexpected floor plan name {plan!r}")
             config = TourConfig(
                 slug=slug,
                 title=str(form.get("title") or ""),
@@ -210,6 +216,9 @@ class OrderService:
                 branding=branding,
                 contact=contact,
                 owner=owner,
+                plan=plan,
+                ai_360=bool(form.get("ai_360")),
+                context=str(form.get("context") or "").strip() or None,
             )
             tour = pipeline.order_from_config(self.app, config, self.uploads_root / session)
         thread = threading.Thread(

@@ -13,7 +13,7 @@ import logging
 import shutil
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -22,16 +22,20 @@ from pathlib import Path
 import httpx
 
 from staylens.app import App
+from staylens.brief import load_brief, merge_brief, save_brief, store_layout
 from staylens.enrich.website import find_contacts, is_own_website
 from staylens.errors import ConfigError, FetchError, StayLensError
 from staylens.fetch.browser import BrowserSession
 from staylens.outreach.send import draft_for_lead
+from staylens.panorama import SceneContext
+from staylens.panorama.context import property_context, scene_infos
 from staylens.previews import build_preview, new_token, preview_url
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
 from staylens.provision.runner import ProvisionDeps, create_order, run_tour
 from staylens.provision.slugs import PublicDnsTransport
 from staylens.reasoning.engine import ReasoningEngine
+from staylens.schemas.brief import LeadBrief
 from staylens.schemas.common import utcnow
 from staylens.schemas.leads import (
     Contact,
@@ -41,7 +45,7 @@ from staylens.schemas.leads import (
     PreviewRecord,
     SearchQuery,
 )
-from staylens.schemas.media import LocalPhoto, Storyboard
+from staylens.schemas.media import LocalPanorama, LocalPhoto, RenderedVideo, Shot, Storyboard
 from staylens.schemas.outreach import Mailer
 from staylens.schemas.tour import TourConfig, TourContact, TourOwner, TourRecord
 from staylens.scoring import score_listing
@@ -49,7 +53,7 @@ from staylens.sources.base import PlaceFinder, SourceContext, get_source
 from staylens.tour.build import build_site
 from staylens.tour.draft import config_from_lead, default_slug
 from staylens.video.photos import prepare_photos
-from staylens.video.render import render_video
+from staylens.video.render import render_video, shots_in
 from staylens.video.storyboard import build_storyboard
 
 log = logging.getLogger(__name__)
@@ -171,6 +175,39 @@ def add_listing(app: App, listing: Listing, session: BrowserSession) -> LeadReco
     return lead
 
 
+def add_photos(app: App, listing: Listing) -> LeadRecord:
+    """Store a property given as photos from disk (``brief.manual_listing``) as a lead. The
+    photos are copied in by ``media``/``film`` like downloads; adding more photos to the same
+    name later appends them."""
+    known = app.db.get_lead(listing.lead_id)
+    if known is not None:
+        urls = {photo.url for photo in listing.photos}
+        kept = [photo for photo in known.listing.photos if photo.url not in urls]
+        listing = listing.model_copy(update={"photos": [*kept, *listing.photos]})
+    app.db.upsert_listing(listing)
+    advance_stage(app, rescore(app, listing.lead_id), "detailed")
+    app.db.add_event(listing.lead_id, "added", {"photos": len(listing.photos)})
+    lead = app.db.get_lead(listing.lead_id)
+    assert lead is not None
+    return lead
+
+
+def attach_brief(app: App, lead: LeadRecord, brief: LeadBrief, layout: Path | None) -> LeadBrief:
+    """Lay ``brief`` over what the lead's brief already says and keep it; ``layout`` is copied
+    into the lead directory as its floor plan."""
+    lead_dir = app.workspace.lead_dir(lead.lead_id)
+    if layout is not None:
+        brief = brief.model_copy(update={"layout": store_layout(lead_dir, layout)})
+    merged = merge_brief(load_brief(lead_dir), brief)
+    save_brief(lead_dir, merged)
+    app.db.add_event(
+        lead.lead_id,
+        "brief",
+        {"notes": len(merged.notes), "layout": merged.layout, "prompt": bool(merged.prompt)},
+    )
+    return merged
+
+
 # ---------------------------------------------------------------- enrich
 
 
@@ -269,6 +306,7 @@ class MediaOutcome:
     storyboard: str = ""
     videos: list[str] = field(default_factory=list)
     tour_scenes: int = 0
+    spheres: int = 0
 
 
 def _engine(app: App) -> ReasoningEngine | None:
@@ -277,29 +315,116 @@ def _engine(app: App) -> ReasoningEngine | None:
 
 
 def lead_material(app: App, lead: LeadRecord) -> tuple[Path, list[LocalPhoto], Storyboard]:
-    """Photos on disk and the storyboard for a lead (downloads and model calls are cached)."""
+    """Photos on disk and the storyboard for a lead (downloads and model calls are cached).
+    The lead's brief, when it has one, shapes the storyboard."""
     lead_dir = app.workspace.lead_dir(lead.lead_id)
     photos = prepare_photos(lead.listing, lead_dir, app.http, app.cfg)
-    storyboard = build_storyboard(lead.listing, photos, _engine(app), app.cfg, lead_dir)
+    storyboard = build_storyboard(
+        lead.listing, photos, _engine(app), app.cfg, lead_dir, load_brief(lead_dir)
+    )
     return lead_dir, photos, storyboard
 
 
+def _store_video(
+    app: App, lead: LeadRecord, kind: str, lead_dir: Path, video: RenderedVideo
+) -> None:
+    root = app.workspace.root
+    app.db.put_media(
+        lead.lead_id,
+        kind,
+        (lead_dir / video.path).relative_to(root).as_posix(),
+        {
+            **video.model_dump(),
+            "poster": (lead_dir / video.poster_path).relative_to(root).as_posix(),
+        },
+    )
+
+
+@dataclass
+class LeadSpheres:
+    """360 spheres of a lead's photos by photo index, and the brief's floor plan with the
+    positions of the scenes on it."""
+
+    panoramas: dict[int, LocalPanorama] = field(default_factory=dict)
+    positions: dict[int, tuple[float, float]] = field(default_factory=dict)
+    plan: str | None = None
+
+
+def lead_spheres(
+    app: App,
+    lead: LeadRecord,
+    lead_dir: Path,
+    photos: list[LocalPhoto],
+    storyboard: Storyboard,
+    shots: Sequence[Shot],
+) -> LeadSpheres:
+    """The spheres ``shots`` are shown from (none when ``panorama.enabled`` is off or no shot
+    is asked for) and where the scenes sit on the brief's floor plan. What surrounds each
+    camera is worked out once per lead for every shot the full film could use, so the teaser,
+    the preview tour, the film and the purchased tour share one answer and one set of
+    spheres. Without spheres, only the owner's notes place scenes on the plan."""
+    brief = load_brief(lead_dir)
+    plan = None
+    if brief is not None and brief.layout and (lead_dir / brief.layout).is_file():
+        plan = brief.layout
+    spheres = LeadSpheres(plan=plan)
+    if not app.cfg.panorama.enabled or not shots:
+        if brief is not None:
+            for photo in photos:
+                note = brief.note_for(photo.index, photo.url)
+                if note is not None and note.plan is not None:
+                    spheres.positions[photo.index] = note.plan
+        return spheres
+    every_shot = storyboard.shots[: app.cfg.video.full_shots]
+    infos = scene_infos(lead.listing, photos, every_shot, brief, _engine(app), app.cfg, lead_dir)
+    context = property_context(lead.listing, brief)
+    by_index = {photo.index: photo for photo in photos}
+    for shot in shots:
+        info, source = infos.get(shot.photo), by_index.get(shot.photo)
+        if info is None or source is None or shot.photo in spheres.panoramas:
+            continue
+        spheres.panoramas[shot.photo] = app.panoramas.make(
+            source,
+            lead_dir,
+            SceneContext(
+                title=shot.label,
+                outdoor=info.outdoor,
+                surroundings=info.surroundings,
+                property_context=context,
+            ),
+            hfov=info.hfov,
+        )
+        if info.plan_position is not None:
+            spheres.positions[shot.photo] = info.plan_position
+    return spheres
+
+
 def build_media(app: App, lead: LeadRecord) -> MediaOutcome:
-    """Teaser films in every configured aspect plus the preview tour for one lead."""
+    """Teaser films in every configured aspect plus the preview tour for one lead, both made
+    from 360 spheres when ``panorama.enabled`` is on."""
     root = app.workspace.root
     lead_dir, photos, storyboard = lead_material(app, lead)
     outcome = MediaOutcome(lead_id=lead.lead_id, photos=len(photos), storyboard=storyboard.source)
+    known = {photo.index for photo in photos}
+    teaser = shots_in(storyboard, app.cfg, "teaser")
+    walk = [shot for shot in storyboard.shots if shot.photo in known][: app.cfg.tour.preview_scenes]
+    spheres = (
+        lead_spheres(app, lead, lead_dir, photos, storyboard, [*teaser, *walk])
+        if app.cfg.panorama.previews
+        else lead_spheres(app, lead, lead_dir, photos, storyboard, [])
+    )
+    outcome.spheres = len(spheres.panoramas)
     for aspect in app.cfg.video.aspects:
-        video = render_video(storyboard, photos, lead_dir, app.cfg, variant="teaser", aspect=aspect)
-        app.db.put_media(
-            lead.lead_id,
-            f"teaser:{aspect}",
-            (lead_dir / video.path).relative_to(root).as_posix(),
-            {
-                **video.model_dump(),
-                "poster": (lead_dir / video.poster_path).relative_to(root).as_posix(),
-            },
+        video = render_video(
+            storyboard,
+            photos,
+            lead_dir,
+            app.cfg,
+            variant="teaser",
+            aspect=aspect,
+            panoramas=spheres.panoramas,
         )
+        _store_video(app, lead, f"teaser:{aspect}", lead_dir, video)
         outcome.videos.append(video.path)
 
     config = config_from_lead(
@@ -310,6 +435,9 @@ def build_media(app: App, lead: LeadRecord) -> MediaOutcome:
         slug=default_slug(lead.listing),
         preview=True,
         max_scenes=app.cfg.tour.preview_scenes,
+        spheres=spheres.panoramas,
+        positions=spheres.positions,
+        plan=spheres.plan,
     ).model_copy(update={"id": str(uuid.uuid4())})
     tour_dir = lead_dir / "tour"
     built = build_site(config, lead_dir, tour_dir, app.cfg, http=app.http)
@@ -322,6 +450,36 @@ def build_media(app: App, lead: LeadRecord) -> MediaOutcome:
     outcome.tour_scenes = len(config.scenes)
     advance_stage(app, lead, "media_ready")
     return outcome
+
+
+def render_film(app: App, lead: LeadRecord, *, title: str | None = None) -> list[RenderedVideo]:
+    """The finished film a buyer receives: the storyboard's shots up to ``video.full_shots``,
+    without the preview mark, in every configured aspect, turning inside 360 spheres when
+    ``panorama.enabled`` is on. Kept as ``film:<aspect>`` media, which no preview page shows.
+    ``title`` replaces the storyboard's title on the opening and end cards (an OTA title is
+    rarely the name the owner uses)."""
+    lead_dir, photos, storyboard = lead_material(app, lead)
+    if title:
+        try:
+            storyboard = Storyboard.model_validate({**storyboard.model_dump(), "title": title})
+        except ValueError as exc:
+            raise ConfigError(f"film title {title!r} is not usable: {exc}") from exc
+    shots = shots_in(storyboard, app.cfg, "full")
+    spheres = lead_spheres(app, lead, lead_dir, photos, storyboard, shots)
+    films: list[RenderedVideo] = []
+    for aspect in app.cfg.video.aspects:
+        video = render_video(
+            storyboard,
+            photos,
+            lead_dir,
+            app.cfg,
+            variant="full",
+            aspect=aspect,
+            panoramas=spheres.panoramas,
+        )
+        _store_video(app, lead, f"film:{aspect}", lead_dir, video)
+        films.append(video)
+    return films
 
 
 # ---------------------------------------------------------------- publish
@@ -496,15 +654,26 @@ def order_from_lead(
     contact: TourContact | None,
     title: str | None = None,
     subtitle: str | None = None,
+    with_spheres: bool = True,
 ) -> TourRecord:
-    """Order the full tour for a lead from its photos: every storyboard scene, no preview mark.
-    The booking button defaults to the listing the lead came from. ``title`` replaces the
-    listing's name (an OTA title is rarely the name the owner uses) and leads the default slug;
-    ``subtitle`` replaces the storyboard's tagline."""
+    """Order the full tour for a lead: every storyboard scene up to ``video.full_shots``, no
+    preview mark, each scene a 360 sphere when ``panorama.enabled`` is on (and
+    ``with_spheres``), placed on the brief's floor plan when there is one. The booking button
+    defaults to the listing the lead came from (an http address; photos from disk have none).
+    ``title`` replaces the listing's name (an OTA title is rarely the name the owner uses) and
+    leads the default slug; ``subtitle`` replaces the storyboard's tagline."""
     lead_dir, photos, storyboard = lead_material(app, lead)
     listing = lead.listing.model_copy(update={"name": title}) if title else lead.listing
     if contact is None:
-        contact = TourContact(booking_url=listing.website or listing.url)
+        own = listing.website or listing.url
+        contact = TourContact(booking_url=own if own.startswith(("https://", "http://")) else None)
+    known = {photo.index for photo in photos}
+    walk = [shot for shot in storyboard.shots if shot.photo in known][: app.cfg.video.full_shots]
+    spheres = (
+        lead_spheres(app, lead, lead_dir, photos, storyboard, walk)
+        if with_spheres
+        else LeadSpheres()
+    )
     config = config_from_lead(
         listing,
         photos,
@@ -516,6 +685,9 @@ def order_from_lead(
         owner=owner,
         contact=contact,
         subtitle=subtitle,
+        spheres=spheres.panoramas,
+        positions=spheres.positions,
+        plan=spheres.plan,
     )
     return create_order(app.db, app.cfg, config, lead_dir)
 
@@ -536,6 +708,7 @@ def provision(app: App, tour_id: str, *, mailer: Mailer | None) -> TourRecord:
             http=app.http,
             verify_client=client,
             mailer=mailer,
+            panoramas=app.panoramas if app.cfg.panorama.enabled else None,
         )
         tour = run_tour(app.db, tour_id, deps)
     if tour.status == "live" and tour.lead_id:

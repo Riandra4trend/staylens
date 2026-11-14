@@ -14,6 +14,7 @@ from staylens.config import AppConfig, load_config
 from staylens.errors import MediaError, QuotaExceededError
 from staylens.reasoning.base import BackendResponse, ReasoningBackend, ReasoningRequest
 from staylens.reasoning.engine import ReasoningEngine
+from staylens.schemas.brief import LeadBrief, PhotoNote
 from staylens.schemas.leads import Listing, RoomKind
 from staylens.schemas.media import LocalPhoto, Storyboard
 from staylens.storage.db import Registry
@@ -311,6 +312,63 @@ def test_the_model_is_given_the_listing_facts_and_the_numbered_photos(
         assert fact in request.prompt
     assert "14 | 2048x1365 wide | garden | Frangipani garden" in request.prompt
     assert "between 3 and 10 shots" in request.prompt
+
+
+def test_a_brief_that_fixes_the_order_is_followed_with_its_names_and_no_model_call(
+    cfg: AppConfig, tmp_path: Path, make_engine: Callable[[ScriptedBackend], ReasoningEngine]
+) -> None:
+    backend = ScriptedBackend([])  # any call would fail: nothing is scripted
+    brief = LeadBrief(
+        follow_order=True,
+        notes=[
+            PhotoNote(photo=9, room="Front garden", caption="Pine trees all round"),
+            PhotoNote(source="https://img.example/1.jpg", room="Main bedroom"),
+            PhotoNote(photo=0),
+            PhotoNote(photo=99, room="Not a photo of this lead"),
+        ],
+    )
+
+    board = build_storyboard(listing(), PHOTOS, make_engine(backend), cfg, tmp_path, brief)
+
+    assert board.source == "brief" and backend.requests == []
+    assert [(shot.photo, shot.room, shot.label, shot.caption) for shot in board.shots] == [
+        (9, "garden", "Front garden", "Pine trees all round"),
+        (1, "bedroom", "Main bedroom", ""),
+        (0, "pool", "Pool", ""),
+    ]
+    assert board.title == "Villa Kayu Raja"
+
+
+def test_a_brief_with_too_few_usable_notes_leaves_the_planning_to_the_editor(
+    cfg: AppConfig, tmp_path: Path
+) -> None:
+    brief = LeadBrief(follow_order=True, notes=[PhotoNote(photo=9), PhotoNote(photo=1)])
+
+    board = build_storyboard(listing(), PHOTOS, None, cfg, tmp_path, brief)
+
+    assert board.source == "heuristic" and len(board.shots) == len(PHOTOS)
+
+
+def test_the_owners_words_reach_the_model(
+    cfg: AppConfig, tmp_path: Path, make_engine: Callable[[ScriptedBackend], ReasoningEngine]
+) -> None:
+    backend = ScriptedBackend([plan()])
+    brief = LeadBrief(
+        prompt="A family villa run by the owners",
+        layout_note="Bedrooms upstairs",
+        notes=[PhotoNote(photo=3, room="Joglo lounge", note="Teak doors behind the camera")],
+    )
+
+    build_storyboard(listing(), PHOTOS, make_engine(backend), cfg, tmp_path, brief)
+
+    prompt = backend.requests[0].prompt
+    assert "## From the owner" in prompt
+    for words in (
+        "About the property: A family villa run by the owners",
+        "Layout: Bedrooms upstairs",
+        "Photo 3: Joglo lounge | Teak doors behind the camera",
+    ):
+        assert words in prompt
 
 
 @pytest.mark.media

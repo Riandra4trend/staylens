@@ -17,7 +17,9 @@ State lives in the registry, one row per step, so a run can stop anywhere and th
   is recorded as failed and the exception propagates.
 - ``media`` makes the order self-contained: every source is copied (or downloaded) into the
   tour's own directory and the stored configuration is rewritten to those paths, so later
-  steps, the repository and any rebuild depend on nothing outside it.
+  steps, the repository and any rebuild depend on nothing outside it. An order with
+  ``ai_360`` gets its flat scenes turned into generated 360 spheres here, once: the build
+  step and every rebuild use the spheres as they are.
 - ``deploy`` routes every host whose site is in the Worker: live tours and tours that are
   deployed but not verified yet. Leaving the latter out would detach them again.
 - ``verify`` counts its waits instead of reading a clock, so the injected ``sleep`` fully
@@ -39,13 +41,18 @@ import httpx
 from staylens.config import AppConfig
 from staylens.errors import FetchError, MailerError, ProvisionError, StayLensError
 from staylens.fetch.http import HttpFetcher
+from staylens.media.ffmpeg import probe_image
+from staylens.panorama import PanoramaMaker, SceneContext
+from staylens.panorama.context import OUTDOOR_ROOMS
 from staylens.provision import tail
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost, write_snapshot
 from staylens.provision.slugs import hostname_for, validate_slug
 from staylens.schemas.common import utcnow
+from staylens.schemas.media import LocalPhoto
 from staylens.schemas.outreach import Mailer, OutgoingEmail
 from staylens.schemas.tour import TourConfig, TourOwner, TourRecord
+from staylens.sources.common import classify_room
 from staylens.storage.db import Registry
 from staylens.storage.io import read_json
 from staylens.storage.workspace import Workspace
@@ -54,6 +61,7 @@ STEPS = ("validate", "media", "build", "repo", "deploy", "verify", "notify")
 RETRY_DELAYS_S = (30.0, 120.0, 480.0)
 VERIFY_INTERVAL_S = 10.0
 SCENES_DIR = "scenes"
+PANORAMA_DIR = "panoramas"  # where PanoramaMaker puts the spheres it makes under a root
 
 Sleep = Callable[[float], None]
 StepOutput = dict[str, object]
@@ -93,6 +101,7 @@ class ProvisionDeps:
     http: HttpFetcher
     verify_client: httpx.Client
     mailer: Mailer | None = None
+    panoramas: PanoramaMaker | None = None
 
 
 @dataclass(frozen=True)
@@ -146,6 +155,8 @@ def _sources(config: TourConfig) -> list[str]:
     sources = [scene.source for scene in config.scenes]
     if config.branding.logo:
         sources.append(config.branding.logo)
+    if config.plan:
+        sources.append(config.plan)
     return sources
 
 
@@ -222,14 +233,83 @@ def _media(ctx: _Context) -> StepOutput:
     branding = tour.config.branding
     if branding.logo:
         branding = branding.model_copy(update={"logo": localize(branding.logo, "logo")})
-    config = tour.config.model_copy(update={"scenes": scenes, "branding": branding})
+    plan = localize(tour.config.plan, "plan") if tour.config.plan else None
+    config = tour.config.model_copy(update={"scenes": scenes, "branding": branding, "plan": plan})
+    spheres = 0
+    if config.ai_360:
+        config, spheres = _make_spheres(ctx, config, media_dir)
 
     kept = {(media_dir / source).resolve() for source in _sources(config)}
     for path in media_dir.rglob("*"):
-        if path.is_file() and path.resolve() not in kept:
+        if path.is_file() and path.resolve() not in kept and not _is_sphere_cache(path, media_dir):
             path.unlink()
     ctx.db.update_tour(tour.tour_id, config=config, media_root=str(media_dir))
-    return {"media_root": str(media_dir), "files": len(kept), "downloaded": downloaded}
+    return {
+        "media_root": str(media_dir),
+        "files": len(kept),
+        "downloaded": downloaded,
+        "spheres": spheres,
+    }
+
+
+def _is_sphere_cache(path: Path, media_dir: Path) -> bool:
+    """Files the panorama maker keeps beside a sphere (its record and the generated image),
+    so a repeated media step does not generate the same sphere again."""
+    return path.parent == media_dir / PANORAMA_DIR and path.suffix in (".json", ".png")
+
+
+def _make_spheres(ctx: _Context, config: TourConfig, media_dir: Path) -> tuple[TourConfig, int]:
+    """Every flat scene turned into a 360 sphere generated around its photo (``ai_360``)."""
+    maker = ctx.deps.panoramas
+    if maker is None:
+        raise ProvisionError(
+            "media",
+            "the order asks for 360 spheres (ai_360) but panorama.enabled is off",
+            retryable=False,
+        )
+    cfg = ctx.deps.cfg
+    context = config.context or config.description or ""
+    scenes = []
+    made = 0
+    for position, scene in enumerate(config.scenes):
+        if scene.kind != "flat":
+            scenes.append(scene)
+            continue
+        info = probe_image(cfg.tools.ffprobe, media_dir / scene.source)
+        photo = LocalPhoto(
+            index=position,
+            path=scene.source,
+            url=scene.source,
+            width=info.width,
+            height=info.height,
+        )
+        outdoor = scene.outdoor
+        if outdoor is None:
+            outdoor = classify_room(scene.title) in OUTDOOR_ROOMS
+        sphere = maker.make(
+            photo,
+            media_dir,
+            SceneContext(
+                title=scene.title,
+                outdoor=outdoor,
+                surroundings=scene.surroundings or "",
+                property_context=context,
+            ),
+            hfov=scene.hfov or cfg.tour.default_flat_hfov,
+        )
+        scenes.append(
+            scene.model_copy(
+                update={
+                    "kind": "equirect",
+                    "source": sphere.path,
+                    "generated": True,
+                    "initial_yaw": sphere.photo_yaw,
+                    "initial_pitch": sphere.photo_pitch,
+                }
+            )
+        )
+        made += 1
+    return config.model_copy(update={"scenes": scenes}), made
 
 
 def _build(ctx: _Context) -> StepOutput:

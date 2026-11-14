@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal, cast, get_args
 
 import typer
 from rich.console import Console
@@ -21,6 +21,13 @@ from rich.table import Table
 
 from staylens import pipeline
 from staylens.app import App
+from staylens.brief import (
+    BriefInput,
+    manual_listing,
+    note_from_option,
+    photo_files,
+    read_brief_file,
+)
 from staylens.config import DEFAULT_CONFIG_NAME, load_yaml
 from staylens.doctor import run_checks
 from staylens.errors import ConfigError, QuotaExceededError, StayLensError
@@ -28,7 +35,7 @@ from staylens.fetch.browser import BrowserSession
 from staylens.provision.runner import STEPS
 from staylens.regions import REGIONS, region_locations
 from staylens.schemas.common import utcnow
-from staylens.schemas.leads import LeadRecord, LeadStage, PropertyType, SearchQuery
+from staylens.schemas.leads import LeadRecord, LeadStage, Listing, PropertyType, SearchQuery
 from staylens.schemas.outreach import MessageStatus
 from staylens.schemas.tour import TourConfig, TourContact, TourOwner
 from staylens.sources.base import listing_for_url, source_names
@@ -223,40 +230,123 @@ def discover(
 def add(
     ctx: typer.Context,
     urls: Annotated[
-        list[str], typer.Argument(help="Airbnb room addresses (airbnb.<domain>/rooms/<id>)")
-    ],
+        list[str] | None,
+        typer.Argument(help="Airbnb room addresses (airbnb.<domain>/rooms/<id>)"),
+    ] = None,
+    photos: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--photos", help="Photo files or folders of a property, instead of an address"
+        ),
+    ] = None,
+    name: Annotated[
+        str | None, typer.Option("--name", help="Property name (with --photos)")
+    ] = None,
+    location: Annotated[
+        str | None, typer.Option("--location", help="Where it is, e.g. 'Dago, Bandung'")
+    ] = None,
+    kind: Annotated[
+        str | None, typer.Option("--type", help="villa, apartment, house ... (with --photos)")
+    ] = None,
+    prompt: Annotated[
+        str | None, typer.Option("--prompt", help="About the property, in your own words")
+    ] = None,
+    layout: Annotated[Path | None, typer.Option("--layout", help="Floor plan image")] = None,
+    layout_note: Annotated[
+        str | None, typer.Option("--layout-note", help="The layout in words")
+    ] = None,
+    notes: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--note",
+            help="NUMBER=text or FILE=text: what lies around the camera of one photo (repeatable)",
+        ),
+    ] = None,
+    brief_file: Annotated[
+        Path | None, typer.Option("--brief", help="Address or photos and their context, as YAML")
+    ] = None,
 ) -> None:
-    """Store properties given by their page address as leads, with their listing page read."""
+    """Store a property as a lead: by its Airbnb address or as photos from disk. --prompt,
+    --note, --layout or --brief tell the film and the 360 spheres what the photos cannot."""
     with open_app(ctx) as loaded:
-        listings = []
-        for url in urls:
-            listing = listing_for_url(url)
-            if listing is None:
-                raise ConfigError(
-                    f"{url} is not an Airbnb room address. Agoda and Booking addresses do not "
-                    "carry the property id; find those properties with `discover`"
-                )
-            listings.append(listing)
+        given = read_brief_file(brief_file) if brief_file is not None else BriefInput()
+        files = photo_files(photos) if photos else given.files
+        addresses = list(urls or ([given.url] if given.url else []))
+        if files and addresses:
+            raise ConfigError("give an address or photos, not both")
+        if not files and not addresses:
+            raise ConfigError("give an Airbnb room address, --photos or --brief")
+        brief = given.brief.model_copy(
+            update={
+                "prompt": prompt or given.brief.prompt,
+                "layout_note": layout_note or given.brief.layout_note,
+                "notes": [*given.brief.notes, *(note_from_option(n, files) for n in notes or [])],
+            }
+        )
+        floor_plan = layout or given.layout
+        has_context = bool(brief.prompt or brief.layout_note or brief.notes or floor_plan)
+        if len(addresses) > 1 and has_context:
+            raise ConfigError(
+                "context (--prompt, --note, --layout, --brief) goes with one property"
+            )
+        if kind is not None and kind not in get_args(PropertyType):
+            raise ConfigError(f"--type must be one of {', '.join(get_args(PropertyType))}")
         table = Table("lead", "name", "type", "place", "tier", "photos")
+
+        def show(lead: LeadRecord) -> None:
+            found = lead.listing
+            table.add_row(
+                lead.lead_id,
+                escape(found.name[:42]),
+                found.property_type or "-",
+                escape(", ".join(p for p in (found.city, found.country_code) if p)[:28]) or "-",
+                lead.score.tier if lead.score else "-",
+                str(len(found.photos)),
+            )
+
+        added: list[LeadRecord] = []
         failed = False
-        with BrowserSession(loaded.cfg) as session:
-            for listing in listings:
-                try:
-                    lead = pipeline.add_listing(loaded, listing, session)
-                except StayLensError as exc:
-                    failed = True
-                    table.add_row(listing.lead_id, f"[red]{escape(str(exc))}[/]", "", "", "", "")
-                    continue
-                found = lead.listing
-                table.add_row(
-                    lead.lead_id,
-                    escape(found.name[:42]),
-                    found.property_type or "-",
-                    escape(", ".join(p for p in (found.city, found.country_code) if p)[:28]) or "-",
-                    lead.score.tier if lead.score else "-",
-                    str(len(found.photos)),
-                )
+        if files:
+            title = name or given.name
+            if not title:
+                raise ConfigError("photos from disk need --name")
+            given_listing = manual_listing(
+                title,
+                files,
+                location or given.location,
+                cast(PropertyType | None, kind) or given.property_type,
+            )
+            added.append(pipeline.add_photos(loaded, given_listing))
+        else:
+            listings = []
+            for url in addresses:
+                listing = listing_for_url(url)
+                if listing is None:
+                    raise ConfigError(
+                        f"{url} is not an Airbnb room address. Agoda and Booking addresses do "
+                        "not carry the property id; find those properties with `discover`"
+                    )
+                listings.append(listing)
+            with BrowserSession(loaded.cfg) as session:
+                for listing in listings:
+                    try:
+                        added.append(pipeline.add_listing(loaded, listing, session))
+                    except StayLensError as exc:
+                        failed = True
+                        table.add_row(
+                            listing.lead_id, f"[red]{escape(str(exc))}[/]", "", "", "", ""
+                        )
+        for lead in added:
+            show(lead)
         console.print(table)
+        if has_context and len(added) == 1:
+            kept = pipeline.attach_brief(loaded, added[0], brief, floor_plan)
+            plan = f", floor plan {kept.layout}" if kept.layout else ""
+            console.print(
+                f"brief kept: {len(kept.notes)} photo notes{plan}"
+                + (", the film and tour follow your order" if kept.follow_order else ""),
+                highlight=False,
+            )
         if failed:
             raise typer.Exit(code=1)
 
@@ -292,6 +382,30 @@ def leads_list(
                 str(len(listing.photos)),
             )
         console.print(table)
+
+
+@leads_app.command("photos")
+def leads_photos(ctx: typer.Context, lead_id: str) -> None:
+    """The lead's photos with their numbers (for --note NUMBER=...) and a contact sheet."""
+    from staylens.video.photos import contact_sheet, prepare_photos
+
+    with open_app(ctx) as loaded:
+        lead = loaded.db.get_lead(lead_id)
+        if lead is None:
+            raise ConfigError(f"unknown lead {lead_id!r}")
+        lead_dir = loaded.workspace.lead_dir(lead.lead_id)
+        photos = prepare_photos(lead.listing, lead_dir, loaded.http, loaded.cfg)
+        table = Table("number", "size", "room", "caption")
+        for photo in photos:
+            table.add_row(
+                str(photo.index),
+                f"{photo.width}x{photo.height}",
+                photo.room or "-",
+                escape((photo.caption or "")[:50]) or "-",
+            )
+        console.print(table)
+        sheet = contact_sheet(photos, lead_dir, loaded.cfg)
+        console.print(f"contact sheet: {sheet}", markup=False, highlight=False, soft_wrap=True)
 
 
 @leads_app.command("show")
@@ -372,7 +486,8 @@ def media(
         typer.Option("--include-no-contact", help="Also leads without an email (manual channels)"),
     ] = False,
 ) -> None:
-    """Download photos, plan the storyboard, render teaser films and build the preview tour."""
+    """Download photos, plan the storyboard, make the 360 spheres (panorama.enabled), render
+    the teaser films and build the preview tour."""
     with open_app(ctx) as loaded:
         stages: tuple[LeadStage, ...] = (
             ("contactable", "no_contact") if include_no_contact else ("contactable",)
@@ -380,7 +495,7 @@ def media(
         selected = _leads(
             loaded, lead_ids, stages=stages, min_tier=loaded.cfg.outreach.min_tier, limit=limit
         )
-        table = Table("lead", "photos", "storyboard", "films", "tour scenes")
+        table = Table("lead", "photos", "storyboard", "360 spheres", "films", "tour scenes")
         for lead in selected:
             started = time.perf_counter()
             try:
@@ -388,16 +503,60 @@ def media(
             except QuotaExceededError:
                 raise
             except StayLensError as exc:
-                table.add_row(lead.lead_id, "-", "-", f"[red]{escape(str(exc))}[/]", "-")
+                table.add_row(lead.lead_id, "-", "-", "-", f"[red]{escape(str(exc))}[/]", "-")
                 continue
             table.add_row(
                 lead.lead_id,
                 str(outcome.photos),
                 outcome.storyboard,
+                str(outcome.spheres),
                 f"{len(outcome.videos)} in {time.perf_counter() - started:.0f}s",
                 str(outcome.tour_scenes),
             )
         console.print(table)
+
+
+@app.command()
+def film(
+    ctx: typer.Context,
+    lead_ids: Annotated[list[str], typer.Argument(help="Leads whose owner bought the film")],
+    title: Annotated[
+        str | None,
+        typer.Option(
+            "--title", help="Name on the opening and end cards (default: the storyboard's)"
+        ),
+    ] = None,
+) -> None:
+    """Render the finished film for a sale: up to video.full_shots shots, no preview mark,
+    landscape and portrait. Preview pages never show it; deliver the files to the owner."""
+    with open_app(ctx) as loaded:
+        failed = False
+        for lead in _leads(loaded, lead_ids, stages=(), min_tier=None, limit=None):
+            started = time.perf_counter()
+            try:
+                films = pipeline.render_film(loaded, lead, title=title)
+            except QuotaExceededError:
+                raise
+            except StayLensError as exc:
+                failed = True
+                console.print(f"[red]{lead.lead_id}[/]: {escape(str(exc))}", highlight=False)
+                continue
+            lead_dir = loaded.workspace.lead_dir(lead.lead_id)
+            console.print(
+                f"[bold]{lead.lead_id}[/] rendered in {time.perf_counter() - started:.0f} s",
+                highlight=False,
+            )
+            for video in films:
+                path = lead_dir / video.path
+                console.print(
+                    f"  {video.aspect:5} {video.duration_s:4.0f} s "
+                    f"{path.stat().st_size / 1_000_000:5.1f} MB  {path}",
+                    markup=False,
+                    highlight=False,
+                    soft_wrap=True,
+                )
+        if failed:
+            raise typer.Exit(code=1)
 
 
 @app.command()
@@ -681,6 +840,13 @@ def suppress_list(ctx: typer.Context) -> None:
 # ---------------------------------------------------------------- tours
 
 
+def _booking_address(listing: Listing) -> str | None:
+    """Where the booking button points by default: the property's site or the listing, when
+    that is a web address (photos from disk have none)."""
+    own = listing.website or listing.url
+    return own if own.startswith(("https://", "http://")) else None
+
+
 def _print_tour(loaded: App, tour_id: str) -> None:
     tour = loaded.db.get_tour(tour_id)
     if tour is None:
@@ -747,7 +913,7 @@ def tours_order(
             contact = None
             if booking_url or whatsapp or owner_email:
                 contact = TourContact(
-                    booking_url=booking_url or record.listing.website or record.listing.url,
+                    booking_url=booking_url or _booking_address(record.listing),
                     whatsapp=whatsapp,
                     email=owner_email,
                 )

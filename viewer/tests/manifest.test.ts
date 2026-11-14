@@ -1,89 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ManifestError, sceneFromHash, validateManifest } from '../src/manifest';
-
-type Json = Record<string, unknown>;
-
-function flatScene(overrides: Json = {}): Json {
-  return {
-    id: 'living-room',
-    title: 'Living room',
-    kind: 'flat',
-    image: 'scenes/living-room-0a1b2c3d4e.jpg',
-    thumb: 'scenes/living-room-thumb-0a1b2c3d4e.jpg',
-    pano: {
-      full_width: 7540,
-      full_height: 3770,
-      cropped_width: 1878,
-      cropped_height: 1054,
-      cropped_x: 2831,
-      cropped_y: 1358,
-    },
-    yaw_range: [-44.832, 44.832],
-    pitch_range: [-25.161, 25.161],
-    links: [{ to: 'pool', yaw: 24, pitch: -8, label: 'Pool' }],
-    hotspots: [{ yaw: -10, pitch: 4, title: 'Sofa', text: 'Hand made in Ubud.' }],
-    initial_yaw: 0,
-    initial_pitch: 0,
-    ...overrides,
-  };
-}
-
-function panoScene(overrides: Json = {}): Json {
-  return {
-    id: 'pool',
-    title: 'Pool',
-    kind: 'equirect',
-    image: 'scenes/pool-1122334455.jpg',
-    thumb: 'scenes/pool-thumb-1122334455.jpg',
-    pano: {
-      full_width: 4096,
-      full_height: 2048,
-      cropped_width: 4096,
-      cropped_height: 2048,
-      cropped_x: 0,
-      cropped_y: 0,
-    },
-    yaw_range: null,
-    pitch_range: null,
-    links: [{ to: 'living-room', yaw: 180, pitch: -12, label: null }],
-    hotspots: [],
-    initial_yaw: 30,
-    initial_pitch: 0,
-    ...overrides,
-  };
-}
-
-function manifest(overrides: Json = {}): Json {
-  return {
-    schema_version: 1,
-    id: '5b0e7c1e-3f0a-4c55-9d4e-0f6a2f8f7a11',
-    slug: 'villa-senja',
-    title: 'Villa Senja',
-    subtitle: 'Canggu, Bali',
-    description: 'Three bedrooms and a pool.',
-    locale: 'id',
-    preview: false,
-    start_scene: 'living-room',
-    scenes: [flatScene(), panoScene()],
-    branding: {
-      primary_color: '#0F766E',
-      accent_color: '#F59E0B',
-      background_color: '#0B1220',
-      logo: 'scenes/logo-99aabbccdd.png',
-    },
-    contact: {
-      cta_label: 'Book this stay',
-      booking_url: 'https://example.com/book',
-      whatsapp: '6281234567890',
-      email: 'stay@example.com',
-      website: null,
-    },
-    autorotate: true,
-    generated_at: '2026-11-14T02:00:00Z',
-    ...overrides,
-  };
-}
+import { flatScene, manifest, panoScene, type Json } from './fixtures';
 
 function problem(data: unknown): string {
   try {
@@ -112,15 +30,28 @@ describe('validateManifest', () => {
     expect(tour.contact.whatsapp).toBe('6281234567890');
     expect(tour.contact.website).toBeNull();
     expect(tour.branding.logo).toBe('scenes/logo-99aabbccdd.png');
+    expect(flat?.generated).toBe(false);
+    expect(flat?.plan_position).toEqual([0.25, 0.5]);
+    expect(pano?.generated).toBe(true);
+    expect(pano?.plan_position).toBeNull();
+    expect(tour.plan).toEqual({ image: 'scenes/plan-5566778899.png', width: 1200, height: 800 });
   });
 
   it('fills the defaults of fields the builder may leave out', () => {
     const minimal = manifest();
-    for (const key of ['subtitle', 'description', 'locale', 'preview', 'autorotate']) {
+    for (const key of ['subtitle', 'description', 'locale', 'preview', 'autorotate', 'plan']) {
       delete minimal[key];
     }
     const scene = flatScene({ links: [{ to: 'pool', yaw: 10 }] });
-    for (const key of ['hotspots', 'initial_yaw', 'initial_pitch', 'yaw_range', 'pitch_range']) {
+    for (const key of [
+      'hotspots',
+      'initial_yaw',
+      'initial_pitch',
+      'yaw_range',
+      'pitch_range',
+      'generated',
+      'plan_position',
+    ]) {
       delete scene[key];
     }
     minimal['scenes'] = [scene, panoScene()];
@@ -134,6 +65,7 @@ describe('validateManifest', () => {
     expect(tour.locale).toBe('en');
     expect(tour.preview).toBe(false);
     expect(tour.autorotate).toBe(true);
+    expect(tour.plan).toBeNull();
     expect(tour.subtitle).toBeNull();
     expect(tour.branding.logo).toBeNull();
     expect(tour.contact).toEqual({
@@ -147,6 +79,28 @@ describe('validateManifest', () => {
     expect(tour.scenes[0]?.hotspots).toEqual([]);
     expect(tour.scenes[0]?.yaw_range).toBeNull();
     expect(tour.scenes[0]?.initial_yaw).toBe(0);
+    expect(tour.scenes[0]?.generated).toBe(false);
+    expect(tour.scenes[0]?.plan_position).toBeNull();
+    expect(validateManifest(manifest({ plan: null })).plan).toBeNull();
+  });
+
+  it('rejects plan positions off the plan and a malformed plan', () => {
+    const withPosition = (plan_position: unknown): Json =>
+      manifest({ scenes: [flatScene({ plan_position }), panoScene()] });
+    expect(problem(withPosition([1.2, 0.5]))).toContain('scenes[0].plan_position[0]');
+    expect(problem(withPosition([0.5, -0.1]))).toContain('scenes[0].plan_position[1]');
+    expect(problem(withPosition([0.5]))).toContain('[x, y]');
+    expect(problem(withPosition('middle'))).toContain('[x, y]');
+    expect(
+      problem(manifest({ scenes: [flatScene(), panoScene({ generated: 'yes' })] })),
+    ).toContain('scenes[1].generated');
+    const plan = manifest()['plan'] as Json;
+    expect(problem(manifest({ plan: { ...plan, image: 'https://cdn.example/plan.png' } }))).toContain(
+      'plan.image: must be a URL relative to tour.json',
+    );
+    expect(problem(manifest({ plan: { ...plan, width: 0 } }))).toContain('plan.width');
+    expect(problem(manifest({ plan: { ...plan, height: 1.5 } }))).toContain('plan.height');
+    expect(problem(manifest({ plan: 'scenes/plan.png' }))).toContain('plan: must be an object');
   });
 
   it('rejects anything that is not a version 1 manifest object', () => {

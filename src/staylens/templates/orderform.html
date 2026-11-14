@@ -27,6 +27,7 @@
   .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
   @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
   .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  label.check { display: flex; gap: 8px; align-items: center; font-weight: 550; margin: 16px 0 0; }
   .state-ok { color: var(--ok); } .state-bad { color: var(--bad); } .state-warn { color: var(--warn); }
   .tabs { display: flex; gap: 8px; margin: 4px 0 6px; }
   .tabs button { flex: 1; }
@@ -71,14 +72,20 @@
       <div id="pane-upload">
         <label for="files">Images</label>
         <input id="files" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
-        <p class="hint">Ordinary photos become look-around scenes. A 360° panorama (2:1 image) becomes a full sphere: set its kind to "360 panorama". Order here = order of the walk.</p>
+        <p class="hint">Ordinary photos become scenes, a 360° panorama (2:1 image) a full sphere: set its kind to "360 panorama". Order here = order of the walk. "What is around it" tells the 360 view what the photo does not show, e.g. "kitchen behind the camera, glass door to the garden on the left".</p>
         <table aria-label="Scenes"><tbody id="scene-rows"></tbody></table>
+        <label for="context">About the property <span class="muted">(optional, helps the 360 views)</span></label>
+        <textarea id="context" name="context" rows="3" maxlength="2000"></textarea>
+        <label for="plan">Floor plan <span class="muted">(optional image, shown as a map in the tour)</span></label>
+        <input id="plan" type="file" accept=".jpg,.jpeg,.png,.webp">
       </div>
       <div id="pane-lead" hidden>
         <label for="lead">Lead</label>
         <select id="lead"><option value="">Loading…</option></select>
-        <p class="hint">Uses the photos and scene order already prepared for this lead.</p>
+        <p class="hint">Uses the photos, scene order, notes and floor plan already prepared for this lead.</p>
       </div>
+      <label class="check"><input id="ai_360" type="checkbox" checked> Turn photos into full 360° views</label>
+      <p class="hint" id="ai-hint">An image model fills in what each photo does not show; the real photo stays at the centre and the tour says which parts are generated.</p>
     </fieldset>
 
     <fieldset>
@@ -171,6 +178,11 @@ $("files").addEventListener("change", () => {
     kind.setAttribute("aria-label", "Kind of image " + (index + 1));
     kind.add(new Option("Photo", "flat")); kind.add(new Option("360 panorama", "equirect"));
     row.insertCell().appendChild(kind);
+    const around = document.createElement("input");
+    around.type = "text"; around.maxLength = 600; around.dataset.role = "around";
+    around.placeholder = "What is around it (optional)";
+    around.setAttribute("aria-label", "What is around the camera in " + file.name);
+    row.insertCell().appendChild(around);
   });
 });
 
@@ -183,6 +195,10 @@ $("lead").addEventListener("change", () => {
 
 async function loadStart() {
   info = await (await fetch("/api/info")).json();
+  if (!info.panorama_enabled) {
+    $("ai_360").checked = false; $("ai_360").disabled = true;
+    $("ai-hint").textContent = "Switched off in staylens.yaml (panorama.enabled).";
+  }
   const leads = await (await fetch("/api/leads")).json();
   const select = $("lead");
   select.textContent = "";
@@ -201,6 +217,7 @@ $("order").addEventListener("submit", async (event) => {
   $("form-error").textContent = "";
   $("submit").disabled = true;
   const form = Object.fromEntries(new FormData($("order")).entries());
+  form.ai_360 = $("ai_360").checked;
   try {
     if (mode === "lead") {
       if (!$("lead").value) return fail("Choose a lead, or switch to uploading images.");
@@ -220,7 +237,15 @@ $("order").addEventListener("submit", async (event) => {
           file: saved.file,
           title: rows[index].querySelector("[data-role=title]").value.trim(),
           kind: rows[index].querySelector("[data-role=kind]").value,
+          around: rows[index].querySelector("[data-role=around]").value.trim(),
         });
+      }
+      const plan = $("plan").files[0];
+      if (plan) {
+        const response = await fetch("/api/uploads/" + session + "/" + encodeURIComponent("plan-" + plan.name), { method: "POST", headers, body: plan });
+        const saved = await response.json();
+        if (!response.ok) return fail(plan.name + ": " + saved.error);
+        form.plan_file = saved.file;
       }
     }
     $("submit").textContent = "Submitting…";

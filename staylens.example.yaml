@@ -85,3 +85,13 @@ video:
   full_shots: 12
   watermark_text: PREVIEW
   music: null                     # path to a track you hold a licence for
+  pano_sweep_deg: 100             # how far the camera turns in a shot made from a 360 sphere
+
+# 360 spheres from single photos, generated with Workers AI in the Cloudflare account of
+# hosting.base_domain (same sign-in as deploys). About USD 0.09 per sphere with flux-2-dev;
+# more than one sphere a day needs the Workers Paid plan. See "360 from photos" in README.md.
+panorama:
+  enabled: true                   # delivered film and purchased tours are made from spheres
+  previews: false                 # preview pages too (about USD 0.50 per preview)
+  model: "@cf/black-forest-labs/flux-2-dev"
+  disclose: true                  # the tour labels the generated parts of every sphere
