@@ -2,7 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import worker, { type Env } from "../src/index";
 
-const TOKEN = "Ab3_dE-9xYz0";
+const { TOKEN, ENDED, UNLISTED } = vi.hoisted(() => ({
+  TOKEN: "Ab3_dE-9xYz0",
+  ENDED: "Ended_Tok3n-1",
+  UNLISTED: "Unlisted_Tok3n",
+}));
+
+// Stands in for the list generated at deploy: one preview that lives until 2100 and one
+// that ended in 2023.
+vi.mock("../src/previews.json", () => ({
+  default: { [TOKEN]: 4102444800, [ENDED]: 1700000000 },
+}));
+
 const FILM = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
 
 /** An assets binding over an in-memory file table; records the requests it receives. */
@@ -31,6 +42,9 @@ const FILES = {
   "/demo-villa/assets/index-B3xK9aZq.js": { body: "viewer()", type: "text/javascript" },
   [`/_p/${TOKEN}/index.html`]: { body: "<h1>preview</h1>", type: "text/html; charset=utf-8" },
   [`/_p/${TOKEN}/film-16x9.mp4`]: { body: FILM, type: "video/mp4" },
+  [`/_p/${ENDED}/index.html`]: { body: "<h1>ended</h1>", type: "text/html; charset=utf-8" },
+  [`/_p/${ENDED}/film-16x9.mp4`]: { body: FILM, type: "video/mp4" },
+  [`/_p/${UNLISTED}/index.html`]: { body: "<h1>stray</h1>", type: "text/html; charset=utf-8" },
 };
 
 function setup(passthrough = false) {
@@ -84,6 +98,25 @@ describe("serving", () => {
     expect(response.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'self'");
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-src 'self'");
+  });
+
+  it("stops serving a preview once it has ended, without reading its files", async () => {
+    const { call, requests } = setup();
+
+    for (const path of ["/", "/film-16x9.mp4"]) {
+      const response = await call(`https://view.example.com/${ENDED}${path}`);
+      expect(response.status).toBe(404);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+    }
+    expect(requests).toHaveLength(0);
+  });
+
+  it("does not serve a preview directory the list does not name", async () => {
+    const { call, requests } = setup();
+    const response = await call(`https://view.example.com/${UNLISTED}/`);
+
+    expect(response.status).toBe(404);
+    expect(requests).toHaveLength(0);
   });
 
   it("passes revalidation through and keeps 304 answers", async () => {

@@ -9,6 +9,8 @@ One Cloudflare Worker with static assets serves everything:
 
 The Worker (`edge/src`) maps the `Host` header to a directory, sets cache and security headers, answers range requests for the films and returns 404 for anything else. It holds no secrets and no state.
 
+A preview is served only while the list written at every deploy (`src/previews.json`: each token with the end of its life, taken from the registry) names it with a date in the future. A preview page therefore disappears on the date it announces without another deploy, and a directory the registry does not know is never served.
+
 Every response carries `Cache-Control: no-transform`, so Cloudflare serves the files exactly as built. Zone features that rewrite HTML (the Web Analytics beacon, Rocket Loader, email obfuscation) therefore do not apply to tours and previews, and Web Analytics shows no visits for them. Request counts are under Workers & Pages > `<worker_name>` > Metrics.
 
 **Deploy from one workspace only.** Every deploy replaces the Worker's whole file set with `workspace/edge/sites`. A deploy from a second machine or a second workspace would take the tours and previews of the first one offline. Keep `workspace/` (at least `staylens.db` and `edge/`) backed up. Each tour's repository holds its order form (`tour.json`) and source images, the two inputs `tours order --config-file` takes.

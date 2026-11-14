@@ -6,6 +6,7 @@ Layout of ``<workspace>/edge/``::
     wrangler.dev.jsonc     the same without routes, for `npx wrangler dev -c wrangler.dev.jsonc`:
                            with routes, wrangler dev rewrites every Host to the first route
     src/ package.json ...  the Worker, copied from the repository's edge/ directory
+    src/previews.json      the previews the Worker serves, each with the end of its life
     node_modules/          installed with `npm ci` when missing or when the lock file changed
     sites/<slug>/          one purchased tour
     sites/_p/<token>/      one preview page
@@ -33,6 +34,9 @@ Design decisions:
   is why PASSTHROUGH exists: hosts that are not ours are handed on untouched.
 - PASSTHROUGH is only ever "true" in wildcard mode. On a Custom Domain the Worker is the
   origin and has nowhere to pass a request on to.
+- A preview is served only while ``src/previews.json`` lists it with an end in the future.
+  prepare() writes that list from the registry, so the Worker itself keeps the date a preview
+  page announces; deleting the files at a later deploy only frees their space.
 """
 
 from __future__ import annotations
@@ -63,6 +67,7 @@ from staylens.provision.slugs import (
     dns_has_records,
     previews_hostname,
 )
+from staylens.schemas.leads import PreviewRecord
 from staylens.schemas.tour import SLUG_MAX, SLUG_MIN, SLUG_PATTERN
 from staylens.storage.io import read_json, write_json
 from staylens.storage.workspace import Workspace
@@ -75,6 +80,8 @@ WORKER_MAIN = "src/index.ts"
 COMPATIBILITY_DATE = "2026-11-01"
 PREVIEWS_DIR = "_p"
 PREVIEW_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+# Read by the Worker (edge/src/previews.ts): token -> end of the preview's life, epoch seconds.
+PREVIEW_LIST_FILE = "src/previews.json"
 # Workers static assets: largest single file.
 MAX_ASSET_BYTES = 25 * 1024 * 1024
 DEPLOYED_HOSTS_FILE = "deployed-hosts.json"
@@ -421,12 +428,17 @@ class EdgeHost:
             config["account_id"] = hosting.account_id.strip()
         return config
 
-    def prepare(self, live_hosts: list[str]) -> Path:
-        """Make the deploy directory deployable: Worker source, its dependencies, ``sites/``
-        and a wrangler.jsonc routing ``live_hosts``. Returns the path of wrangler.jsonc."""
+    def prepare(self, live_hosts: list[str], previews: Iterable[PreviewRecord] = ()) -> Path:
+        """Make the deploy directory deployable: Worker source, its dependencies, ``sites/``,
+        the list of ``previews`` the Worker serves and a wrangler.jsonc routing ``live_hosts``.
+        Returns the path of wrangler.jsonc."""
         config = self.wrangler_config(live_hosts)
         self.sites_dir.mkdir(parents=True, exist_ok=True)
         self._sync_worker()
+        write_json(
+            self.deploy_dir / PREVIEW_LIST_FILE,
+            {record.token: int(record.expires_at.timestamp()) for record in previews},
+        )
         write_json(self.config_path, config)
         local = {key: value for key, value in config.items() if key not in ("routes", "account_id")}
         write_json(self.deploy_dir / DEV_CONFIG_NAME, local)

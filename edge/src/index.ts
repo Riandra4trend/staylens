@@ -9,6 +9,8 @@
  * a published tour is handed to the origin untouched, so other sub-domains of the zone keep
  * working behind the wildcard route. Whether a slug-shaped host is a published tour is
  * answered by its index.html in the assets. The previews host is never passed through.
+ *
+ * A preview is served only while previews.ts lists it with an end date in the future.
  */
 
 import {
@@ -17,6 +19,7 @@ import {
   assetHeaders,
   errorHeaders,
 } from "./policy";
+import { PREVIEWS, previewServed } from "./previews";
 import { parseRange } from "./range";
 import { route } from "./routing";
 
@@ -109,6 +112,9 @@ export default {
         status: 308,
         headers: { ...errorHeaders(), Location: decision.location + url.search },
       });
+    }
+    if (previews && !previewServed(PREVIEWS, decision.key, Date.now())) {
+      return page(request, 404);
     }
 
     const forwarded = new Headers();

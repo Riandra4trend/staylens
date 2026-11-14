@@ -151,7 +151,7 @@ The CLI runs as `claude -p --json-schema` with your subscription login. API-key 
 - A person approves every message. One message per property, never a second one to an address that was already written to
 - Each email carries your name, company, postal address and how to opt out; sending is refused while any of these is missing from `sender`
 - Countries where cold B2B email needs prior consent are not emailed; the lead gets a contact-form message that you send by hand. `outreach consent <lead> granted` records an opt-in
-- `outreach optout <address>` suppresses an address for good and takes its preview page down
+- `outreach optout <address>` suppresses an address for good and takes its preview page offline in the same run
 - Default caps: 20 emails per 24 hours, one per recipient domain per day, the recipient's local business hours only
 
 Details, the market table and how to record your own legal assessment: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).

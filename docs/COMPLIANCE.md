@@ -8,7 +8,7 @@ Working guidance for a seller, not legal advice. You are the sender and remain r
 |---|---|
 | A person reads every message before it is sent | Drafts are stored as `draft`. Only `approved` messages are sent (`outreach.require_approval: true`). Editing a message returns it to `draft` |
 | One message per property | A lead gets one draft. A lead or an address that already received a message is skipped at send time |
-| Nobody who opted out is written to again | `outreach optout <address>` puts the address on the suppression list, marks the lead `opted_out`, skips its unsent messages and removes its preview page. The list is checked when drafting and again when sending |
+| Nobody who opted out is written to again | `outreach optout <address>` puts the address on the suppression list, marks the lead `opted_out`, skips its unsent messages, removes its preview page and deploys so the page is offline at once (`--no-deploy` to stage only). The list is checked when drafting and again when sending |
 | The sender is identified | Every email ends with a code-generated footer: sender name, company, postal address, why the recipient is being written to and how to opt out. Sending is refused while `sender.company_name`, `sender_name`, `email_from` or `postal_address` is empty |
 | No misleading content | The model may only write a subject and a two-sentence opening from supplied listing facts. Its answer is rejected (and the fixed wording used) if it adds numbers, prices, guarantees, superlatives, urgency or fake-reply prefixes such as "Re:" |
 | Volume stays small | `outreach.daily_limit` per rolling 24 hours (default 20), one message per recipient domain per day, a random pause between sends, recipient-local business hours only |
@@ -42,9 +42,8 @@ outreach:
 Replies arrive in your own inbox (`sender.reply_to`). The tool does not read mail, so two commands keep its records true:
 
 ```powershell
-python -m staylens outreach optout owner@villa.example     # or @villa.example for a whole domain
+python -m staylens outreach optout owner@villa.example     # or @villa.example for a whole domain; deploys
 python -m staylens outreach mark agoda:123456 replied      # replied | won | lost
-python -m staylens edge deploy                             # takes removed previews offline
 ```
 
 Handle an opt-out the day it arrives. Every email carries a `List-Unsubscribe` header pointing at the reply address, so a mail client's unsubscribe button produces an ordinary email to you.
@@ -54,8 +53,8 @@ Handle an opt-out the day it arrives. Every email carries a `List-Unsubscribe` h
 A preview shows a property's listing photos, re-edited, to that property's owner. The photos remain theirs (or their photographer's). To keep that use narrow:
 
 - the address is a random token that cannot be guessed, and pages carry `noindex`
-- the page expires after `outreach.preview_ttl_days` (default 21) and is deleted from the deploy directory
-- the page offers removal in one click (an email to you), and `outreach optout` deletes it
+- the page stops being served when `outreach.preview_ttl_days` (default 21) have passed. The Worker enforces that date itself, so it holds even if the tool is never run again; the next `publish` deletes the files
+- the page offers removal in one click (an email to you); `outreach optout` deletes it and deploys, so it is offline at once
 - photos are never published anywhere else by the tool
 
 A purchased tour uses the photos or panoramas the owner supplies or approves.

@@ -341,7 +341,7 @@ def url_ok(url: str, *, client: httpx.Client | None = None) -> bool:
 def deploy_edge(app: App, edge: EdgeHost) -> str:
     """Deploy everything staged in the deploy directory; returns wrangler's output."""
     hosts = live_tour_hosts(app)
-    edge.prepare(hosts)
+    edge.prepare(hosts, app.db.list_previews())
     return edge.deploy(known_hosts=hosts)
 
 

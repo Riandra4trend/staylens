@@ -4,6 +4,7 @@ import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,6 +18,7 @@ from staylens.provision import CommandResult
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
 from staylens.provision.runner import STEPS, ProvisionDeps, create_order, run_tour
+from staylens.schemas.leads import Listing, PreviewRecord
 from staylens.schemas.outreach import OutgoingEmail, SendResult
 from staylens.schemas.tour import TourConfig, TourRecord
 from staylens.storage.db import Registry
@@ -650,6 +652,36 @@ def test_a_new_tour_keeps_every_earlier_site_routed(
         "villa-sol", "casa-luna", "bay-house",
     }  # fmt: skip
     assert db.get_tour(queued) is not None
+
+
+def test_a_tour_deploy_keeps_the_previews_online(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory, workspace: Workspace
+) -> None:
+    db.upsert_listing(
+        Listing.model_validate(
+            {
+                "source": "agoda",
+                "source_id": "7",
+                "url": "https://www.agoda.com/p/7",
+                "name": "Villa Kayu Raja",
+                "property_type": "villa",
+            }
+        )
+    )
+    db.put_preview(
+        PreviewRecord(
+            lead_id="agoda:7",
+            token="Ab3_dE-9xYz0",
+            url="https://view.example.com/Ab3_dE-9xYz0/",
+            expires_at=datetime(2030, 1, 1, 12, tzinfo=UTC),
+        )
+    )
+    tour_id = order(world, db, media_root, make_tour).tour_id
+
+    assert world.run(db, tour_id).status == "live"
+
+    listed = json.loads((workspace.edge_dir / "src" / "previews.json").read_text(encoding="utf-8"))
+    assert listed == {"Ab3_dE-9xYz0": 1893499200}
 
 
 def test_a_slug_whose_host_already_belongs_to_something_else_is_not_attached(

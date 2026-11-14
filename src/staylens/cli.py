@@ -578,6 +578,9 @@ def outreach_optout(
     remove_preview: Annotated[
         bool, typer.Option("--remove-preview/--keep-preview", help="Delete their preview page")
     ] = True,
+    deploy: Annotated[
+        bool, typer.Option("--deploy/--no-deploy", help="Take the removed pages offline now")
+    ] = True,
 ) -> None:
     """Someone asked not to be contacted: suppress them and take their preview down."""
     from staylens.outreach.send import record_opt_out
@@ -595,7 +598,10 @@ def outreach_optout(
         console.print(
             f"{address} suppressed; {removed} preview pages removed from the deploy folder"
         )
-        if removed:
+        if removed and deploy:
+            pipeline.deploy_edge(loaded, pipeline.edge_host(loaded))
+            console.print("Deployed. The pages now answer 404.")
+        elif removed:
             console.print("Run `edge deploy` now so the pages go offline.")
 
 
@@ -812,7 +818,7 @@ def edge_login(ctx: typer.Context) -> None:
     """Sign in to the Cloudflare account that owns hosting.base_domain (opens the browser)."""
     with open_app(ctx) as loaded:
         edge = pipeline.edge_host(loaded)
-        edge.prepare(pipeline.live_tour_hosts(loaded))
+        edge.prepare(pipeline.live_tour_hosts(loaded), loaded.db.list_previews())
         if edge.auth_mode() == "project":
             console.print(
                 "This sign-in is kept for StayLens only; the machine-wide wrangler login of "

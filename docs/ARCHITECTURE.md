@@ -42,7 +42,7 @@ flowchart LR
 | `provision/` | Slugs, the private repository per tour, the edge deploy directory and Cloudflare sign-in, the resumable step runner |
 | `pipeline.py`, `cli.py`, `orderform.py`, `report.py`, `doctor.py` | Orchestration and the three operator surfaces: commands, the local order form, `review.html` |
 | `viewer/` | Static tour viewer (TypeScript, Vite, Photo Sphere Viewer). Loads `./tour.json`; no third-party requests |
-| `edge/` | The Worker: `Host` header to site directory, headers, range requests |
+| `edge/` | The Worker: `Host` header to site directory, headers, range requests, the end date of each preview |
 
 ## Design decisions
 

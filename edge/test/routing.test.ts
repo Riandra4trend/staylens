@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { assetHeaders, contentSecurityPolicy } from "../src/policy";
+import { previewServed } from "../src/previews";
 import { isHashedAsset, route, type Decision } from "../src/routing";
 
 const config = { baseDomain: "example.com", previewsHost: "view.example.com" };
@@ -277,5 +278,23 @@ describe("response headers", () => {
     expect(assetHeaders("preview", "default")["Cache-Control"]).toBe(
       "public, max-age=3600, no-transform",
     );
+  });
+});
+
+describe("preview lifetime", () => {
+  const END = 1_800_000_000;
+  const list = { [TOKEN]: END };
+
+  it("serves a listed preview until the second it ends", () => {
+    expect(previewServed(list, TOKEN, (END - 86_400) * 1000)).toBe(true);
+    expect(previewServed(list, TOKEN, END * 1000 - 1)).toBe(true);
+    expect(previewServed(list, TOKEN, END * 1000)).toBe(false);
+    expect(previewServed(list, TOKEN, (END + 86_400) * 1000)).toBe(false);
+  });
+
+  it("serves nothing the list does not name, inherited property names included", () => {
+    for (const token of ["Unlisted_Tok3n", "constructor", "__proto__", "hasOwnProperty"]) {
+      expect(previewServed(list, token, 0)).toBe(false);
+    }
   });
 });

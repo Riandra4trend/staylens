@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from staylens.config import AppConfig
 from staylens.errors import ConfigError, ProvisionError
 from staylens.provision import CommandResult, child_environment
 from staylens.provision.edge import MAX_ASSET_BYTES, EdgeHost
+from staylens.schemas.leads import PreviewRecord
 from staylens.storage.workspace import Workspace
 from support.cloudflare import ACCOUNT_ID, SIGNED_OUT, ZonesApi, whoami_result
 
@@ -96,6 +98,15 @@ def edge_host(
 
 def site_files(root: Path) -> set[str]:
     return {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+
+
+def preview(token: str, expires_at: datetime) -> PreviewRecord:
+    return PreviewRecord(
+        lead_id=f"agoda:{token}",
+        token=token,
+        url=f"https://view.example.com/{token}/",
+        expires_at=expires_at,
+    )
 
 
 # ------------------------------------------------------------ wrangler.jsonc
@@ -226,6 +237,31 @@ def test_prepare_copies_the_worker_and_installs_dependencies_once(
     assert workspace.edge_sites_dir.is_dir()
     assert tools.installs == 1
     assert tools.calls[0][1] == deploy_dir
+
+
+def test_prepare_lists_the_previews_the_worker_serves(
+    make_cfg: ConfigFactory, workspace: Workspace, tools: Tools, worker_source: Path
+) -> None:
+    host = edge_host(make_cfg(), workspace, tools, worker_source)
+    # The repository's copy names the sample preview; it must not reach a deployment.
+    (worker_source / "src" / "previews.json").write_text(
+        '{"SampleToken01": 4102444800}\n', encoding="utf-8"
+    )
+    ends = datetime(2030, 1, 1, 12, tzinfo=UTC)
+    listed = workspace.edge_dir / "src" / "previews.json"
+
+    host.prepare([], [preview(TOKEN, ends), preview("Zz9_other-01", ends + timedelta(days=3))])
+    # Epoch seconds: the unit the Worker compares against.
+    assert json.loads(listed.read_text(encoding="utf-8")) == {
+        TOKEN: 1893499200,
+        "Zz9_other-01": 1893758400,
+    }
+
+    host.prepare([], [preview(TOKEN, ends)])
+    assert json.loads(listed.read_text(encoding="utf-8")) == {TOKEN: 1893499200}
+
+    host.prepare([])
+    assert json.loads(listed.read_text(encoding="utf-8")) == {}
 
 
 def test_a_changed_lock_file_reinstalls_dependencies(

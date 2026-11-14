@@ -277,7 +277,7 @@ def _deploy(ctx: _Context) -> StepOutput:
         and other.hostname
         and (other.status == "live" or db.get_step(other.tour_id, "deploy").status == "done")
     }
-    edge.prepare(sorted(others | {ctx.host}))
+    edge.prepare(sorted(others | {ctx.host}), db.list_previews())
     output = edge.deploy(known_hosts=others)
     return {"files": files, "hosts": len(others) + 1, "wrangler": tail(output, 12)}
 
