@@ -36,6 +36,32 @@ class FakeGenerator:
         return self.image
 
 
+class FakeSphereGenerator:
+    """Paints the sphere from the photo file itself, as the local generator does."""
+
+    model = "local:test/fake"
+    method = "views-1"
+
+    def __init__(self, image: bytes) -> None:
+        self.image = image
+        self.calls: list[tuple[Path, SceneContext, dict[str, float]]] = []
+
+    def generate_sphere(
+        self,
+        photo: Path,
+        context: SceneContext,
+        *,
+        hfov: float,
+        pitch: float,
+        width: int,
+        seed: int,
+    ) -> bytes:
+        self.calls.append(
+            (photo, context, {"hfov": hfov, "pitch": pitch, "width": width, "seed": seed})
+        )
+        return self.image
+
+
 def config(output_width: int = 1024) -> AppConfig:
     return load_config(
         None,
@@ -97,6 +123,28 @@ def test_makes_the_sphere_and_reuses_it(root: Path, answer: Callable[[str], byte
     again = PanoramaMaker(config(), fake).make(PHOTO, root, CONTEXT)
     assert again == pano
     assert len(fake.calls) == 1
+
+
+def test_a_sphere_generator_paints_from_the_photo_itself(
+    root: Path, answer: Callable[[str], bytes]
+) -> None:
+    fake = FakeSphereGenerator(answer(".png"))
+    pano = PanoramaMaker(config(), fake).make(PHOTO, root, CONTEXT, hfov=80.0, pitch=-5.0)
+
+    settings = {"hfov": 80.0, "pitch": -5.0, "width": 512, "seed": 7}
+    assert fake.calls == [(root / "photos" / "00.jpg", CONTEXT, settings)]
+    assert pano.model == "local:test/fake"
+    assert (pano.width, pano.height) == (1024, 512)
+    assert sorted(p.suffix for p in (root / "panoramas").iterdir()) == [".jpg", ".json", ".png"]
+
+    # The same photo painted another way is another sphere, not the cached one.
+    fake.method = "views-2"
+    repainted = PanoramaMaker(config(), fake).make(PHOTO, root, CONTEXT, hfov=80.0, pitch=-5.0)
+    assert len(fake.calls) == 2 and repainted.path != pano.path
+
+    # So is a sphere of the Workers AI model for the same photo.
+    other = PanoramaMaker(config(), FakeGenerator(answer(".png")))
+    assert other.make(PHOTO, root, CONTEXT, hfov=80.0, pitch=-5.0).path != pano.path
 
 
 def test_other_surroundings_make_a_new_sphere(root: Path, answer: Callable[[str], bytes]) -> None:

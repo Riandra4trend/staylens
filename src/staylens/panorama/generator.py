@@ -1,9 +1,12 @@
-"""Image models that complete a canvas into a sphere.
+"""Image models that complete a photo into a sphere.
 
 ``WorkersAiGenerator`` runs a Workers AI image model (FLUX.2 [dev] by default) in the
 project's Cloudflare account. The canvas goes up as ``input_image_0`` of a multipart form;
 the answer is JSON with the image in base64. Only the canvas is sent: a second reference
 image with the original photo made the model copy objects from it into the surroundings.
+
+A ``SphereGenerator`` (``staylens.panorama.local``) works from the photo itself instead of the
+canvas: it paints the sphere view by view and needs the photo at full resolution.
 """
 
 from __future__ import annotations
@@ -13,11 +16,15 @@ import binascii
 import logging
 import time
 from collections.abc import Callable
-from typing import Protocol
+from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 import httpx
 
 from staylens.errors import MediaError
+
+if TYPE_CHECKING:
+    from staylens.panorama.prompt import SceneContext
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +43,27 @@ class Generator(Protocol):
 
     def generate(
         self, canvas_png: bytes, prompt: str, *, width: int, height: int, seed: int, steps: int
+    ) -> bytes: ...
+
+
+@runtime_checkable
+class SphereGenerator(Protocol):
+    """Completes the sphere around a photo file; answers with a PNG ``width`` x ``width / 2``.
+    ``method`` names how it paints, beyond the model: it is part of the cache key, so a
+    changed method makes new spheres instead of returning the old ones."""
+
+    model: str
+    method: str
+
+    def generate_sphere(
+        self,
+        photo: Path,
+        context: SceneContext,
+        *,
+        hfov: float,
+        pitch: float,
+        width: int,
+        seed: int,
     ) -> bytes: ...
 
 

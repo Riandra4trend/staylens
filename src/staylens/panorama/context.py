@@ -24,6 +24,7 @@ from pydantic import Field
 
 from staylens.config import AppConfig
 from staylens.errors import ReasoningError
+from staylens.panorama.prompt import Directions
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.schemas.brief import LeadBrief
 from staylens.schemas.common import LenientModel
@@ -36,7 +37,7 @@ log = logging.getLogger(__name__)
 
 TASK = "scene_context"
 OUTDOOR_ROOMS: frozenset[RoomKind] = frozenset({"exterior", "pool", "garden", "view"})
-MODEL_SURROUNDINGS_MAX = 400
+DIRECTION_MAX = 100  # per direction; the five with their labels fit SURROUNDINGS_MAX
 SURROUNDINGS_MAX = 600  # TourScene.surroundings
 PROPERTY_CONTEXT_MAX = 900
 DESCRIPTION_EXCERPT = 600
@@ -52,10 +53,11 @@ SYSTEM_PROMPT = (
 class SceneFacts(LenientModel):
     photo: int = Field(description="Photo index from the list")
     outdoor: bool = Field(description="True when the photo was taken outside")
-    surroundings: str = Field(
-        description=f"At most {MODEL_SURROUNDINGS_MAX} characters: what lies left, right and "
-        "behind the camera beyond the photo, the floor or ground, the ceiling or sky"
-    )
+    left: str = Field(description=f"At most {DIRECTION_MAX} characters: left of the photo")
+    right: str = Field(description=f"At most {DIRECTION_MAX} characters: right of the photo")
+    behind: str = Field(description=f"At most {DIRECTION_MAX} characters: behind the camera")
+    below: str = Field(description=f"At most {DIRECTION_MAX} characters: the floor or ground")
+    above: str = Field(description=f"At most {DIRECTION_MAX} characters: the ceiling or sky")
     plan_x: float | None = Field(
         default=None, description="Camera position on the floor plan, fraction of its width"
     )
@@ -76,6 +78,7 @@ class SceneInfo:
     surroundings: str
     plan_position: tuple[float, float] | None
     hfov: float | None
+    directions: Directions | None = None  # from the reasoning model, when it answered
 
 
 def _clean(text: str | None) -> str:
@@ -160,9 +163,13 @@ def build_prompt(
         "Return one entry per scene listed above, with the same photo index.\n"
         "- `outdoor`: true when the photo was taken outside (garden, lawn, pool deck, street, "
         "an open terrace), false inside a room.\n"
-        f"- `surroundings`: at most {MODEL_SURROUNDINGS_MAX} characters on what surrounds the "
-        "camera beyond the photo's edges: what is to the left, to the right and behind the "
-        "camera, the floor or ground, the ceiling or sky. Use what other photos show of the same "
+        "- `left`, `right`, `behind`, `below`, `above`: at most "
+        f"{DIRECTION_MAX} characters each on what surrounds the camera beyond the photo's "
+        "edges, one direction each: to the left of the photo, to its right, behind the camera, "
+        "the floor or ground, the ceiling or sky. Each direction is painted on its own, so name "
+        "what is there (walls, doors, windows, built-in furniture, plants, the surfaces and "
+        "light) and mention a room's main piece of furniture (a bed, a sofa, a dining table) "
+        "only in the one direction where it stands. Use what other photos show of the same "
         "space, the floor plan and the owner's note. Where nothing shows it, describe the plain "
         "continuation of what is visible (the same walls, floor, windows and light) instead of "
         "inventing furniture, rooms or views. No people and no text in the scene.\n"
@@ -179,11 +186,11 @@ def _problems(plan: ScenesPlan, wanted: set[int], with_plan: bool) -> list[str]:
             f"give exactly one entry for each of the photos {sorted(wanted)}; you gave {seen}"
         )
     for scene in plan.scenes:
-        if len(_clean(scene.surroundings)) > MODEL_SURROUNDINGS_MAX:
-            problems.append(
-                f"photo {scene.photo}: surroundings must have at most {MODEL_SURROUNDINGS_MAX} "
-                "characters"
-            )
+        for name in ("left", "right", "behind", "below", "above"):
+            if len(_clean(getattr(scene, name))) > DIRECTION_MAX:
+                problems.append(
+                    f"photo {scene.photo}: {name} must have at most {DIRECTION_MAX} characters"
+                )
         for name, value in (("plan_x", scene.plan_x), ("plan_y", scene.plan_y)):
             if value is None:
                 continue
@@ -268,7 +275,8 @@ def scene_infos(
         else:
             outdoor = _room(photo, shot) in OUTDOOR_ROOMS
         told = _clean(note.note) if note is not None else ""
-        seen = _clean(facts.surroundings) if facts is not None else ""
+        directions = _directions(facts) if facts is not None else None
+        seen = _seen(directions, outdoor=outdoor) if directions is not None else ""
         surroundings = _cut(_sentences(told, seen), SURROUNDINGS_MAX)
         position: tuple[float, float] | None = note.plan if note is not None else None
         if (
@@ -284,5 +292,28 @@ def scene_infos(
             surroundings=surroundings,
             plan_position=position,
             hfov=note.hfov if note is not None else None,
+            directions=directions,
         )
     return infos
+
+
+def _directions(facts: SceneFacts) -> Directions:
+    return Directions(
+        left=_clean(facts.left),
+        right=_clean(facts.right),
+        behind=_clean(facts.behind),
+        below=_clean(facts.below),
+        above=_clean(facts.above),
+    )
+
+
+def _seen(directions: Directions, *, outdoor: bool) -> str:
+    """The directions as one description, for prompts that take the whole sphere at once."""
+    labelled = (
+        ("Left: ", directions.left),
+        ("Right: ", directions.right),
+        ("Behind the camera: ", directions.behind),
+        ("Ground: " if outdoor else "Floor: ", directions.below),
+        ("Sky: " if outdoor else "Ceiling: ", directions.above),
+    )
+    return _sentences(*(label + text for label, text in labelled if text))

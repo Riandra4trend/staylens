@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import time
+from dataclasses import asdict
 from pathlib import Path
 
 from staylens.config import AppConfig
@@ -21,7 +22,7 @@ from staylens.errors import MediaError
 from staylens.media.ffmpeg import probe_image, run_ffmpeg
 from staylens.panorama.canvas import make_canvas, photo_vfov
 from staylens.panorama.compose import compose_sphere
-from staylens.panorama.generator import Generator
+from staylens.panorama.generator import Generator, SphereGenerator
 from staylens.panorama.prompt import SceneContext, panorama_prompt
 from staylens.schemas.media import LocalPanorama, LocalPhoto
 from staylens.storage.io import canonical_json, read_json, sha256_file, sha256_text, write_json
@@ -35,7 +36,7 @@ IMAGE_EXTENSIONS = {b"\xff\xd8\xff": ".jpg", b"RIFF": ".webp"}
 
 
 class PanoramaMaker:
-    def __init__(self, cfg: AppConfig, generator: Generator) -> None:
+    def __init__(self, cfg: AppConfig, generator: Generator | SphereGenerator) -> None:
         self.cfg = cfg
         self.generator = generator
 
@@ -56,7 +57,7 @@ class PanoramaMaker:
         settings = self.cfg.panorama
         hfov = self.cfg.video.assumed_hfov if hfov is None else hfov
         prompt = panorama_prompt(context)
-        generation = {
+        generation: dict[str, object] = {
             "photo": sha256_file(source),
             "hfov": round(hfov, 4),
             "pitch": round(pitch, 4),
@@ -66,6 +67,10 @@ class PanoramaMaker:
             "steps": settings.steps,
             "seed": settings.seed,
         }
+        if isinstance(self.generator, SphereGenerator):
+            generation["method"] = self.generator.method
+        if context.directions is not None:  # the per-view prompts are made from them
+            generation["directions"] = asdict(context.directions)
         generation_key = sha256_text(canonical_json(generation))[:24]
         key = sha256_text(
             canonical_json(
@@ -89,7 +94,7 @@ class PanoramaMaker:
         started = time.perf_counter()
         fresh = not generated.is_file()
         if fresh:
-            self._generate(source, generated, prompt, hfov=hfov, pitch=pitch)
+            self._generate(source, generated, prompt, context, hfov=hfov, pitch=pitch)
         generated_s = time.perf_counter() - started
         partial = out_dir / f"{key}.partial.jpg"
         compose_sphere(
@@ -129,23 +134,42 @@ class PanoramaMaker:
         return panorama
 
     def _generate(
-        self, source: Path, target: Path, prompt: str, *, hfov: float, pitch: float
+        self,
+        source: Path,
+        target: Path,
+        prompt: str,
+        context: SceneContext,
+        *,
+        hfov: float,
+        pitch: float,
     ) -> None:
         """Ask the model for the sphere around ``source`` and store its answer as PNG."""
         settings = self.cfg.panorama
-        canvas = target.with_name(f"{target.name}.canvas.png")
-        try:
-            make_canvas(source, canvas, hfov=hfov, pitch=pitch, cfg=self.cfg)
-            image = self.generator.generate(
-                canvas.read_bytes(),
-                prompt,
+        if isinstance(self.generator, SphereGenerator):
+            # It writes its own prompts per view from the context; ``prompt`` (same context)
+            # still keys the cache.
+            image = self.generator.generate_sphere(
+                source,
+                context,
+                hfov=hfov,
+                pitch=pitch,
                 width=settings.generate_width,
-                height=settings.generate_width // 2,
                 seed=settings.seed,
-                steps=settings.steps,
             )
-        finally:
-            canvas.unlink(missing_ok=True)
+        else:
+            canvas = target.with_name(f"{target.name}.canvas.png")
+            try:
+                make_canvas(source, canvas, hfov=hfov, pitch=pitch, cfg=self.cfg)
+                image = self.generator.generate(
+                    canvas.read_bytes(),
+                    prompt,
+                    width=settings.generate_width,
+                    height=settings.generate_width // 2,
+                    seed=settings.seed,
+                    steps=settings.steps,
+                )
+            finally:
+                canvas.unlink(missing_ok=True)
         if image.startswith(PNG_MAGIC):
             partial = target.with_name(f"{target.name}.partial")
             partial.write_bytes(image)

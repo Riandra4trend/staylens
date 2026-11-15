@@ -216,9 +216,9 @@ class TourBuildConfig(Model):
 
 
 class PanoramaConfig(Model):
-    """Full 360 spheres made from single photos: the photo is placed on a 2:1 equirectangular
-    canvas and an image model generates everything around it. The real photo is put back on
-    top at full resolution, so only the surroundings are generated."""
+    """Full 360 spheres made from single photos: an image model generates everything around
+    the photo, and the real photo is put back on top at full resolution, so only the
+    surroundings are generated."""
 
     enabled: bool = Field(
         default=True,
@@ -230,9 +230,23 @@ class PanoramaConfig(Model):
         description="Make preview pages (teaser and preview tour) from spheres too. With the "
         "default model a sphere costs about USD 0.08 of Workers AI, so about 0.4 per preview",
     )
+    generator: Literal["workers_ai", "local"] = Field(
+        default="workers_ai",
+        description="workers_ai: `model` in the Cloudflare account that owns "
+        "hosting.base_domain. local: `local_model` on this machine's NVIDIA GPU, view by view "
+        "(needs `uv sync --extra local-gpu`, about 6 GB of video memory)",
+    )
     model: str = Field(
         default="@cf/black-forest-labs/flux-2-dev",
         description="Workers AI model, run in the Cloudflare account that owns hosting.base_domain",
+    )
+    local_model: str = Field(
+        default="diffusers/stable-diffusion-xl-1.0-inpainting-0.1",
+        description="Hugging Face inpainting model for generator: local",
+    )
+    local_vae: str = Field(
+        default="madebyollin/sdxl-vae-fp16-fix",
+        description="Its VAE: the stock SDXL VAE overflows in half precision",
     )
     generate_width: int = Field(
         default=1920, ge=512, le=1920, description="Width of the generated sphere (2:1)"

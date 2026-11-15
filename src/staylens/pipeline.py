@@ -391,6 +391,7 @@ def lead_spheres(
                 outdoor=info.outdoor,
                 surroundings=info.surroundings,
                 property_context=context,
+                directions=info.directions,
             ),
             hfov=info.hfov,
         )

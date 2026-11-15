@@ -15,7 +15,7 @@ from staylens.config import (
 )
 from staylens.errors import MediaError, ProvisionError
 from staylens.fetch.http import HttpFetcher
-from staylens.panorama import PanoramaMaker, WorkersAiGenerator
+from staylens.panorama import LocalSphereGenerator, PanoramaMaker, WorkersAiGenerator
 from staylens.provision.edge import EdgeHost
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.storage.db import Registry
@@ -53,8 +53,11 @@ class App:
 
     @cached_property
     def panoramas(self) -> PanoramaMaker:
-        """Makes 360 spheres with the Workers AI model of the Cloudflare account that owns
-        ``hosting.base_domain``, signed in the way deploys are."""
+        """Makes 360 spheres on this machine's GPU (``panorama.generator: local``) or with the
+        Workers AI model of the Cloudflare account that owns ``hosting.base_domain``, signed in
+        the way deploys are."""
+        if self.cfg.panorama.generator == "local":
+            return PanoramaMaker(self.cfg, LocalSphereGenerator(self.cfg))
         generator = WorkersAiGenerator(
             self._cloudflare_credentials,
             self.cfg.panorama.model,

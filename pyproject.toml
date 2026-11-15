@@ -17,6 +17,18 @@ dependencies = [
     "tzdata>=2025.1",
 ]
 
+[project.optional-dependencies]
+# 360 spheres generated on this machine's NVIDIA GPU instead of Workers AI
+# (panorama.generator: local). `uv sync --extra local-gpu`; about 3 GB, plus the model weights
+# Hugging Face downloads on first use.
+local-gpu = [
+    "accelerate>=1.10",
+    "diffusers>=0.35",
+    "safetensors>=0.6",
+    "torch>=2.14",
+    "transformers>=4.57",
+]
+
 [project.scripts]
 staylens = "staylens.cli:app"
 
@@ -31,12 +43,22 @@ required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64
 # build is pure Python (slower type checks, nothing native to refuse).
 no-binary-package = ["mypy"]
 
+[tool.uv.sources]
+# CUDA 12.6 builds: they run on the Turing (RTX 20xx) cards CUDA 13 builds may leave out.
+torch = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/staylens"]
 
 [dependency-groups]
 dev = [
     "mypy>=1.13",
+    "numpy>=2.3",  # the local sphere generator's geometry is tested without the GPU extra
     "pytest>=8.3",
     "ruff>=0.8",
     "types-pyyaml>=6.0.12",
@@ -60,6 +82,12 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["playwright.*", "bs4.*", "dns.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The optional local-gpu extra: absent in CI and too large to analyse where installed.
+module = ["PIL.*", "torch.*", "diffusers.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

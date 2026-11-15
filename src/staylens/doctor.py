@@ -26,6 +26,7 @@ Status = Literal["ok", "warn", "fail"]
 REPO_ROOT = Path(__file__).resolve().parents[2]
 NEEDED_FILTERS = ("v360", "sendcmd", "drawtext", "xfade")
 NATIVE_MODULES = ("pydantic_core", "greenlet", "yaml")
+LOCAL_GPU_MIB = 6000  # SDXL inpainting in half precision, moved to the GPU part by part
 
 
 @dataclass(frozen=True)
@@ -167,6 +168,56 @@ def check_cloudflare(app: App) -> Check:
     )
 
 
+def _in_hf_cache(repo: str) -> bool:
+    """Whether the Hugging Face cache holds a download of ``repo``."""
+    hub = os.environ.get("HF_HUB_CACHE")
+    if hub is None:
+        home = os.environ.get("HF_HOME")
+        hub = str(Path(home) / "hub") if home else str(Path.home() / ".cache/huggingface/hub")
+    snapshots = Path(hub) / f"models--{repo.replace('/', '--')}" / "snapshots"
+    return snapshots.is_dir() and any(snapshots.iterdir())
+
+
+def check_panorama(app: App) -> Check:
+    """Can 360 spheres be generated? For the local generator: the extra's packages, an NVIDIA
+    GPU with enough memory and the model weights (torch itself is not imported: slow)."""
+    import importlib.util
+
+    settings = app.cfg.panorama
+    if not settings.enabled:
+        return Check("panorama", "ok", "off: films and tours show the photos alone")
+    if settings.generator == "workers_ai":
+        if not app.cfg.hosting.base_domain:
+            return Check("panorama", "warn", f"Workers AI {settings.model} needs base_domain")
+        return Check(
+            "panorama",
+            "ok",
+            f"Workers AI {settings.model} in the account of {app.cfg.hosting.base_domain}",
+        )
+    missing = [name for name in ("torch", "diffusers") if importlib.util.find_spec(name) is None]
+    if missing:
+        return Check(
+            "panorama",
+            "fail",
+            f"generator local needs {' and '.join(missing)}: run `uv sync --extra local-gpu`",
+        )
+    code, out = _run(
+        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"]
+    )
+    name, _, memory = out.splitlines()[0].rpartition(",") if code == 0 and out else ("", "", "")
+    if not memory.strip().isdigit():
+        return Check("panorama", "fail", "generator local: no NVIDIA GPU answers nvidia-smi")
+    status: Status = "ok"
+    notes = [f"local {settings.local_model} on {name.strip()} ({memory.strip()} MiB)"]
+    if int(memory) < LOCAL_GPU_MIB:
+        status = "warn"
+        notes.append("it needs about 6 GB of video memory")
+    absent = [repo for repo in (settings.local_model, settings.local_vae) if not _in_hf_cache(repo)]
+    if absent:
+        notes.append(f"{', '.join(absent)} downloads on first use (about 7 GB)")
+    return Check("panorama", status, "; ".join(notes))
+
+
 class _Probe(BaseModel):
     ok: bool
 
@@ -225,6 +276,7 @@ def run_checks(app: App, *, probe: bool = False) -> list[Check]:
         lambda: check_github(app),
         check_node,
         lambda: check_cloudflare(app),
+        lambda: check_panorama(app),
         lambda: check_reasoning(app, probe=probe),
         lambda: check_sender(app),
         lambda: check_mail(app),

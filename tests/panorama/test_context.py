@@ -10,6 +10,7 @@ import pytest
 
 from staylens.config import AppConfig, load_config
 from staylens.panorama.context import property_context, scene_infos
+from staylens.panorama.prompt import Directions
 from staylens.reasoning.base import BackendResponse, ReasoningBackend, ReasoningRequest
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.schemas.brief import LeadBrief, PhotoNote
@@ -72,6 +73,12 @@ SHOTS = [
 ]
 
 
+def facts(photo: int, outdoor: bool, **directions: str) -> dict[str, Any]:
+    """One scene as the reasoning model answers it; directions it leaves out are empty."""
+    sides = dict.fromkeys(("left", "right", "behind", "below", "above"), "")
+    return {"photo": photo, "outdoor": outdoor, **sides, **directions}
+
+
 @pytest.fixture
 def cfg() -> AppConfig:
     return load_config(None, {})
@@ -99,6 +106,7 @@ def test_without_a_model_the_room_decides_and_the_notes_are_all_there_is(
     assert infos[1].surroundings == "Bathroom door behind the camera."
     assert (infos[1].hfov, infos[1].plan_position) == (100, (0.2, 0.4))
     assert infos[0].surroundings == "" and infos[0].plan_position is None
+    assert infos[1].directions is None  # nothing per direction without the model
 
 
 @pytest.mark.media
@@ -131,30 +139,14 @@ def test_the_owner_wins_and_the_model_fills_in_what_the_notes_leave_open(
     backend = ScriptedBackend(
         {
             "scenes": [
-                {
-                    "photo": 0,
-                    "outdoor": True,
-                    "surroundings": "Lawn and pines",
-                    "plan_x": 0.5,
-                    "plan_y": 0.95,
-                },
-                {
-                    "photo": 1,
-                    "outdoor": False,
-                    "surroundings": "White walls, wood floor",
-                    "plan_x": 0.3,
-                    "plan_y": 0.3,
-                },
-                {
-                    "photo": 2,
-                    "outdoor": False,
-                    "surroundings": "Open stair",
-                    "plan_x": None,
-                    "plan_y": None,
-                },
+                {**facts(0, True, below="Lawn", above="Sky over pines"), "plan_x": 0.5,
+                 "plan_y": 0.95},
+                {**facts(1, False, left="White wardrobe", below="Wood floor"), "plan_x": 0.3,
+                 "plan_y": 0.3},
+                {**facts(2, False, behind="Open stair"), "plan_x": None, "plan_y": None},
             ]
         }
-    )
+    )  # fmt: skip
 
     infos = scene_infos(
         LISTING, PHOTOS, SHOTS, brief, engine(tmp_path, backend, cfg), cfg, tmp_path
@@ -165,9 +157,15 @@ def test_the_owner_wins_and_the_model_fills_in_what_the_notes_leave_open(
     assert "Modern villa among pine trees" in request.prompt
     assert "1 | Main bedroom | bedroom | Ensuite door behind the camera" in request.prompt
     assert infos[0].outdoor is False and infos[0].plan_position == (0.5, 0.95)
-    assert infos[1].surroundings == "Ensuite door behind the camera. White walls, wood floor."
+    # Said with the labels of the outdoor=False the owner gave: floor and ceiling, not sky.
+    assert infos[0].surroundings == "Floor: Lawn. Ceiling: Sky over pines."
+    assert infos[1].surroundings == (
+        "Ensuite door behind the camera. Left: White wardrobe. Floor: Wood floor."
+    )
+    assert infos[1].directions == Directions(left="White wardrobe", below="Wood floor")
     assert infos[1].plan_position == (0.9, 0.1)
-    assert infos[2].plan_position is None and infos[2].surroundings == "Open stair."
+    assert infos[2].plan_position is None
+    assert infos[2].surroundings == "Behind the camera: Open stair."
 
 
 def test_the_property_context_puts_the_owners_words_first() -> None:

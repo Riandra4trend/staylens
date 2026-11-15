@@ -55,7 +55,19 @@ A listing photo shows about a quarter of a room. For the delivered film and tour
 
 The tour labels every generated scene ("Areas outside the original photo are AI-generated"); `panorama.disclose: false` removes the label, which you should only do for spheres the owner has approved. The film turns the camera through the sphere (`video.pano_sweep_deg`, default 100 degrees) instead of panning inside the photo.
 
-Spheres are generated with Workers AI (FLUX.2 [dev]) in the Cloudflare account that owns your domain, through the same sign-in as deploys: no extra key. A 1920 x 960 sphere measured about 7,000 Neurons, USD 0.08, so a 10-scene tour is about USD 0.80, made once and cached. The free 10,000 Neurons a day are not enough in practice: they cover one sphere, and after a day of tests that went over them the account was still refused the next day although it had used nothing since. Plan on the Workers Paid plan (USD 5 a month, then USD 0.011 per 1,000 Neurons). Preview pages stay on the plain photos unless `panorama.previews` is on (about USD 0.40 per preview).
+Two generators can make the spheres (`panorama.generator`):
+
+| | `workers_ai` (default) | `local` |
+|---|---|---|
+| Where | Workers AI (FLUX.2 [dev]) in the Cloudflare account that owns your domain, through the same sign-in as deploys | This machine's NVIDIA GPU, 6 GB or more: SDXL inpainting |
+| Cost | About 7,000 Neurons, USD 0.08, per 1920 x 960 sphere | Electricity |
+| Time per sphere | Under a minute | About 9 minutes on an RTX 2060 6 GB (seven views of 50 to 90 seconds) |
+| Result | One coherent sphere | Softer; seven views that can disagree slightly where they meet |
+| Setup | None | `uv sync --extra local-gpu` (PyTorch with CUDA 12.6 and diffusers, about 3 GB); the first sphere downloads the model, 6.8 GB |
+
+Workers AI: a 10-scene tour is about USD 0.80, made once and cached. The free 10,000 Neurons a day are not enough in practice: they cover one sphere, and after a day of tests that went over them the account was still refused the next day although it had used nothing since. Plan on the Workers Paid plan (USD 5 a month, then USD 0.011 per 1,000 Neurons). Preview pages stay on the plain photos unless `panorama.previews` is on (about USD 0.40 per preview).
+
+Local: a model that fits a laptop GPU cannot paint an equirectangular sphere in one go, but it paints ordinary photos well. So the camera turns to seven overlapping directions (front, right, left, two behind, floor, ceiling) and the model paints what is still unknown in each, seeing what is already there; every view is laid back onto the sphere. The reasoning model describes each direction separately, so the view to the right gets what is to the right and the room's bed is painted once. Its weights are kept in 8-bit floats on the GPU (3 GB at peak): in half precision they overflow 6 GB, the driver spills into system memory and a view takes eight minutes. `doctor` checks the packages, the GPU and the downloaded weights. A 10-scene tour is about an hour and a half; spheres are cached like the others.
 
 Generated surroundings are a plausible continuation, not a record: a wardrobe or a door may sit where the real room has none. Notes such as "glass door to the pool behind the camera", other photos of the same room and a floor plan make them closer to the truth; the owner should see the spheres before they go live.
 
@@ -119,6 +131,7 @@ Windows 11 x64 is the tested platform.
 4. **Node.js 22.12 or newer** (builds the tour viewer and deploys the Worker)
 5. **GitHub CLI** signed in to your personal account: `gh auth login`
 6. **Claude Code** signed in (optional): `claude login`. Without it the deterministic templates are used
+7. **NVIDIA GPU with 6 GB or more** (optional, for `panorama.generator: local`): `uv sync --extra local-gpu`
 
 Then:
 

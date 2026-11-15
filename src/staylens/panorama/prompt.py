@@ -44,14 +44,29 @@ OUTDOOR_INSTRUCTIONS = (
 
 
 @dataclass(frozen=True)
+class Directions:
+    """What lies in each direction from the camera beyond the photo: to its left and right,
+    behind the camera, below (floor or ground) and above (ceiling or sky). A generator that
+    paints the sphere one view at a time prompts each view with its own direction."""
+
+    left: str = ""
+    right: str = ""
+    behind: str = ""
+    below: str = ""
+    above: str = ""
+
+
+@dataclass(frozen=True)
 class SceneContext:
     """What is known about one scene. ``surroundings`` says what lies left, right and behind
-    the camera; ``property_context`` describes the property as a whole."""
+    the camera; ``property_context`` describes the property as a whole; ``directions``, when
+    the reasoning model gave them, says the same per direction."""
 
     title: str
     outdoor: bool
     surroundings: str = ""
     property_context: str = ""
+    directions: Directions | None = None
 
 
 def _clean(text: str) -> str:

@@ -87,12 +87,14 @@ video:
   music: null                     # path to a track you hold a licence for
   pano_sweep_deg: 100             # how far the camera turns in a shot made from a 360 sphere
 
-# 360 spheres from single photos, generated with Workers AI in the Cloudflare account of
-# hosting.base_domain (same sign-in as deploys). About USD 0.08 per sphere with flux-2-dev;
-# plan on the Workers Paid plan: the free allocation covers about one sphere a day.
-# See "360 from photos" in README.md.
+# 360 spheres from single photos. generator: workers_ai uses Workers AI in the Cloudflare
+# account of hosting.base_domain (same sign-in as deploys), about USD 0.08 per sphere with
+# flux-2-dev; plan on the Workers Paid plan: the free allocation covers about one sphere a day.
+# generator: local paints them on this machine's NVIDIA GPU (6 GB or more) at no cost, after
+# `uv sync --extra local-gpu`. See "360 from photos" in README.md.
 panorama:
   enabled: true                   # delivered film and purchased tours are made from spheres
-  previews: false                 # preview pages too (about USD 0.50 per preview)
+  previews: false                 # preview pages too (about USD 0.50 per preview on Workers AI)
+  generator: workers_ai           # workers_ai | local
   model: "@cf/black-forest-labs/flux-2-dev"
   disclose: true                  # the tour labels the generated parts of every sphere

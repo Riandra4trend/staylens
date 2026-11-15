@@ -16,17 +16,24 @@ Method, and why:
    and sharp; only the surroundings are generated.
 4. Colour match. Before compositing, the generated sphere's colours are matched to the photo
    inside the photo's footprint, so no brightness step shows where the photo ends.
+
+With ``panorama.generator: local`` steps 1 and 2 are replaced by ``staylens.panorama.local``:
+a model small enough for a laptop GPU paints ordinary perspective views around the photo one
+by one, and each view is projected onto the sphere; steps 3 and 4 stay the same.
 """
 
 from staylens.panorama.compose import compose_sphere
-from staylens.panorama.generator import Generator, WorkersAiGenerator
+from staylens.panorama.generator import Generator, SphereGenerator, WorkersAiGenerator
+from staylens.panorama.local import LocalSphereGenerator
 from staylens.panorama.maker import PanoramaMaker
 from staylens.panorama.prompt import SceneContext, panorama_prompt
 
 __all__ = [
     "Generator",
+    "LocalSphereGenerator",
     "PanoramaMaker",
     "SceneContext",
+    "SphereGenerator",
     "WorkersAiGenerator",
     "compose_sphere",
     "panorama_prompt",

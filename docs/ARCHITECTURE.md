@@ -36,7 +36,7 @@ flowchart LR
 | `scoring.py` | Deterministic 0 to 100 score with a reason per part: fit, standard, material, reach |
 | `reasoning/` | The agent CLI as a JSON-answering function: strict schema, validation with bounded repair, response cache, budgets, quota handling |
 | `video/` | Photo preparation (downloads and files from disk), storyboard (planned, or laid out by the owner's brief), camera-path geometry for photos and for 360 spheres, FFmpeg rendering, QA of the result |
-| `panorama/` | 360 spheres from single photos: the photo on a 2:1 canvas, Workers AI completes it, the real photo goes back on top colour-matched; `context.py` works out what surrounds each camera from all photos, the floor plan and the owner's notes |
+| `panorama/` | 360 spheres from single photos: the photo on a 2:1 canvas, Workers AI completes it, the real photo goes back on top colour-matched; or, with `panorama.generator: local`, `local.py` paints seven perspective views around the photo on this machine's GPU and lays them onto the sphere; `context.py` works out what surrounds each camera, per direction, from all photos, the floor plan and the owner's notes |
 | `brief.py` | A property given as photos from disk or by address, with the owner's prompt, photo notes and floor plan (`<lead>/brief.json`) |
 | `tour/` | Reprojection of photos onto the sphere, the static site builder (generated-scene labels, the floor plan map), tours drafted from a storyboard and its spheres |
 | `previews.py` | The private landing page per lead: film, preview tour, the two offers |
