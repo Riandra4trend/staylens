@@ -26,6 +26,7 @@ from staylens.provision.runner import (
     create_order,
     replace_order,
     run_tour,
+    take_offline,
 )
 from staylens.schemas.leads import Listing, PreviewRecord
 from staylens.schemas.media import LocalPanorama, LocalPhoto
@@ -849,3 +850,58 @@ def test_an_order_for_another_slug_cannot_replace_a_tour(
         replace_order(db, world.cfg, first.tour_id, make_tour("casa-luna"), media_root)
     assert caught.value.retryable is False
     assert db.get_tour(first.tour_id) == first
+
+
+# ------------------------------------------------------------ offline
+
+
+def test_an_offline_tour_leaves_the_worker_and_comes_back_as_it_was(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory, workspace: Workspace
+) -> None:
+    keep = order(world, db, media_root, make_tour, slug="casa-luna").tour_id
+    tour_id = order(world, db, media_root, make_tour).tour_id
+    assert world.run(db, keep).status == "live"
+    world.resolving.add("casa-luna.example.com")
+    assert world.run(db, tour_id).status == "live"
+    world.resolving.add("villa-sol.example.com")
+    deploys = world.wrangler_runs
+
+    take_offline(db, tour_id, world.edge)
+
+    record = db.get_tour(tour_id)
+    assert record is not None and record.status == "offline"
+    assert world.wrangler_runs == deploys + 1
+    assert not (workspace.edge_sites_dir / "villa-sol").exists()
+    assert world.routed_hosts() == ["view.example.com", "casa-luna.example.com"]
+    assert (statuses(db, tour_id)["deploy"], statuses(db, tour_id)["verify"]) == (
+        "pending",
+        "pending",
+    )
+    # Another tour's deploy does not bring it back.
+    again = replace_order(db, world.cfg, keep, make_tour("casa-luna"), media_root)
+    assert world.run(db, again.tour_id).status == "live"
+    assert "villa-sol.example.com" not in world.routed_hosts()
+
+    back = world.run(db, tour_id)
+
+    assert back.status == "live"
+    assert (workspace.edge_sites_dir / "villa-sol" / "tour.json").is_file()
+    assert "villa-sol.example.com" in world.routed_hosts()
+    assert len(world.sent) == 2  # each owner was told once, at the first launch
+
+
+def test_a_failed_offline_deploy_leaves_the_tour_online(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory, workspace: Workspace
+) -> None:
+    tour_id = order(world, db, media_root, make_tour).tour_id
+    assert world.run(db, tour_id).status == "live"
+    world.resolving.add("villa-sol.example.com")
+    world.wrangler_results = [CommandResult(1, "", "Authentication error [code: 10000]")]
+
+    with pytest.raises(ProvisionError):
+        take_offline(db, tour_id, world.edge)
+
+    record = db.get_tour(tour_id)
+    assert record is not None and record.status == "live"
+    assert (workspace.edge_sites_dir / "villa-sol" / "tour.json").is_file()
+    assert statuses(db, tour_id)["deploy"] == "done"

@@ -250,7 +250,9 @@ class TourManifest(Model):
     generated_at: datetime = Field(default_factory=utcnow)
 
 
-TourStatus = Literal["queued", "provisioning", "live", "failed"]
+# offline: taken off the web by `tours offline`; its order, build and repository are kept and
+# `tours provision` (same version) or `tours order --replace` (rebuilt) bring it back.
+TourStatus = Literal["queued", "provisioning", "live", "failed", "offline"]
 StepStatus = Literal["pending", "running", "done", "failed", "skipped"]
 
 

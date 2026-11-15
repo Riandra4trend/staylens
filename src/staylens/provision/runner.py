@@ -390,16 +390,50 @@ def _deploy(ctx: _Context) -> StepOutput:
     if not isinstance(site_dir, str):
         raise ProvisionError("deploy", "the build step recorded no site", retryable=False)
     files = edge.put_site(tour.slug, Path(site_dir))
-    others = {
+    others = _routed_hosts(db, tour.tour_id)
+    edge.prepare(sorted(others | {ctx.host}), db.list_previews())
+    # A tour that went live before owns its host: coming back from offline, its DNS record
+    # is still there and must not be mistaken for somebody else's.
+    own = {ctx.host} if tour.live_at is not None else set()
+    output = edge.deploy(known_hosts=others | own)
+    return {"files": files, "hosts": len(others) + 1, "wrangler": tail(output, 12)}
+
+
+def _routed_hosts(db: Registry, except_tour: str) -> set[str]:
+    """Hosts whose site is in the Worker: live tours, and tours deployed but not verified yet.
+    Leaving the latter out would detach them again; offline tours are left out on purpose."""
+    return {
         other.hostname
         for other in db.list_tours()
-        if other.tour_id != tour.tour_id
+        if other.tour_id != except_tour
         and other.hostname
+        and other.status != "offline"
         and (other.status == "live" or db.get_step(other.tour_id, "deploy").status == "done")
     }
-    edge.prepare(sorted(others | {ctx.host}), db.list_previews())
-    output = edge.deploy(known_hosts=others)
-    return {"files": files, "hosts": len(others) + 1, "wrangler": tail(output, 12)}
+
+
+def take_offline(db: Registry, tour_id: str, edge: EdgeHost) -> str:
+    """Take a tour off the web and keep it: its site leaves the Worker, so the address answers
+    404, while the order, the build and the repository stay. ``run_tour`` puts the same build
+    back (deploy and verify run again); a replaced order rebuilds it first. When the deploy
+    fails, the site is put back and the tour stays as it was. Returns wrangler's output."""
+    tour = db.get_tour(tour_id)
+    if tour is None or tour.tour_id != tour_id:
+        raise ProvisionError("deploy", f"no tour with id {tour_id}", retryable=False)
+    site_dir = db.get_step(tour_id, "build").output.get("site_dir")
+    had_site = edge.remove_site(tour.slug)
+    others = _routed_hosts(db, tour_id)
+    try:
+        edge.prepare(sorted(others), db.list_previews())
+        output = edge.deploy(known_hosts=others)
+    except StayLensError:
+        if had_site and isinstance(site_dir, str) and Path(site_dir).is_dir():
+            edge.put_site(tour.slug, Path(site_dir))
+        raise
+    for key in ("deploy", "verify"):
+        db.set_step(tour_id, key, "pending", output={})
+    db.update_tour(tour_id, status="offline", error=None)
+    return output
 
 
 def _verify(ctx: _Context) -> StepOutput:

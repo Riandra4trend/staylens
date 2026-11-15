@@ -851,7 +851,7 @@ def _print_tour(loaded: App, tour_id: str) -> None:
     tour = loaded.db.get_tour(tour_id)
     if tour is None:
         raise ConfigError(f"unknown tour {tour_id!r}")
-    colour = {"live": "green", "failed": "red"}.get(tour.status, "yellow")
+    colour = {"live": "green", "failed": "red", "offline": "dim"}.get(tour.status, "yellow")
     console.print(f"[bold]{tour.slug}[/] [{colour}]{tour.status}[/] id {tour.tour_id}")
     if tour.hostname:
         console.print(f"  https://{tour.hostname}/")
@@ -988,6 +988,38 @@ def tours_status(ctx: typer.Context, tour: str) -> None:
         _print_tour(loaded, tour)
 
 
+def _gone(loaded: App, hostname: str | None) -> str:
+    """What happens to a tour's address once a deploy no longer serves it."""
+    if loaded.cfg.hosting.mode == "custom_domain":
+        return f"Its Custom Domain was detached, so {hostname or 'its address'} no longer resolves."
+    return f"https://{hostname}/ answers 404."
+
+
+@tours_app.command("offline")
+def tours_offline(
+    ctx: typer.Context,
+    tour: Annotated[str, typer.Argument(help="Tour id or slug")],
+) -> None:
+    """Take a tour off the web and keep it: the order, the build and the repository stay.
+    `tours provision` puts it back as it was, `tours order ... --replace` rebuilds it first."""
+    from staylens.provision.runner import take_offline
+
+    with open_app(ctx) as loaded:
+        record = loaded.db.get_tour(tour)
+        if record is None:
+            raise ConfigError(f"unknown tour {tour!r}")
+        if record.status == "offline":
+            console.print(f"{record.slug} is already offline")
+            return
+        take_offline(loaded.db, record.tour_id, pipeline.edge_host(loaded))
+        loaded.db.add_event(record.lead_id, "tour_offline", {"slug": record.slug})
+        console.print(
+            f"{record.slug} is offline. {_gone(loaded, record.hostname)} Back online as it "
+            f"was: `tours provision {record.slug}`; rebuilt: `tours order ... --replace`",
+            highlight=False,
+        )
+
+
 @tours_app.command("remove")
 def tours_remove(
     ctx: typer.Context,
@@ -1006,7 +1038,7 @@ def tours_remove(
         console.print(f"{record.slug} removed from the deploy folder; the slug is free again")
         if deploy:
             pipeline.deploy_edge(loaded, edge)
-            console.print("Deployed. The address now answers 404.")
+            console.print(f"Deployed. {_gone(loaded, record.hostname)}", highlight=False)
         else:
             console.print("Run `edge deploy` to take it offline.")
         if record.repo:
