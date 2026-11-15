@@ -20,9 +20,11 @@ come with the optional ``local-gpu`` extra.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import logging
 import math
+import multiprocessing
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -35,6 +37,10 @@ from staylens.panorama.canvas import photo_vfov
 from staylens.panorama.prompt import Directions, SceneContext
 
 if TYPE_CHECKING:
+    # Pipe() gives a Connection, or on Windows a PipeConnection: both are this
+    from multiprocessing.connection import _ConnectionBase as Connection
+    from multiprocessing.process import BaseProcess
+
     import numpy as np
     from numpy.typing import NDArray
 
@@ -57,10 +63,19 @@ BLEND_DEG = 1.5  # known border that fades into a new view; wider fades showed d
 SKIP_UNKNOWN = 0.005  # a view with less unknown than this share is left as it is
 KNOWN = 0.98  # a sphere pixel counts as known from this coverage
 OOM_ATTEMPTS = 3  # a view is painted again after the GPU ran out of memory, this often in all
+GPU_SHARE = 0.8  # of the card's memory PyTorch may take; the rest stays with the driver
 NEGATIVE_PROMPT = (
     "people, person, text, watermark, logo, signature, frame, border, blurry, distorted, "
     "warped, fisheye, lowres, cartoon, painting, drawing"
 )
+# Around an outdoor photo the model still liked to build a room, the photo as its window.
+OUTDOOR_NEGATIVE_PROMPT = (
+    f"{NEGATIVE_PROMPT}, indoors, interior, room, ceiling, window frame, doorway"
+)
+# How far the model may move away from the pre-filled colours (1: ignores them entirely). At
+# 0.9 it kept their blur and painted soft, detail-less lawns; at 0.97 they only steer the
+# layout (sky above, ground below) and the detail is the model's own.
+STRENGTH = 0.97
 PROMPT_WORDS = 50  # CLIP reads 77 tokens: a longer description loses its end, not the style
 
 
@@ -203,6 +218,62 @@ def _grow(mask: NDArray[np.bool_], pixels: int) -> NDArray[np.bool_]:
     return result
 
 
+def _nearest_known(known: NDArray[np.bool_]) -> tuple[NDArray[np.int32], NDArray[np.int32]]:
+    """Row and column of the known pixel nearest to each pixel (jump flooding: every pass
+    looks ``step`` pixels away in eight directions, the step halving down to one)."""
+    import numpy as np
+
+    rows, cols = known.shape
+    ys, xs = np.indices((rows, cols), dtype=np.int32)
+    seed_y = np.where(known, ys, -1).astype(np.int32)
+    seed_x = np.where(known, xs, -1).astype(np.int32)
+    best = np.where(known, 0, np.iinfo(np.int64).max).astype(np.int64)
+    step = 1 << (max(rows, cols) - 1).bit_length()
+    while step >= 1:
+        for dy in (-step, 0, step):
+            for dx in (-step, 0, step):
+                if (dy == 0 and dx == 0) or abs(dy) >= rows or abs(dx) >= cols:
+                    continue
+                # each pixel looks at the seed of the pixel (dy, dx) away from it
+                near_y = np.full((rows, cols), -1, dtype=np.int32)
+                near_x = np.full((rows, cols), -1, dtype=np.int32)
+                to_rows = slice(max(-dy, 0), rows - max(dy, 0))
+                to_cols = slice(max(-dx, 0), cols - max(dx, 0))
+                from_rows = slice(max(dy, 0), rows - max(-dy, 0))
+                from_cols = slice(max(dx, 0), cols - max(-dx, 0))
+                near_y[to_rows, to_cols] = seed_y[from_rows, from_cols]
+                near_x[to_rows, to_cols] = seed_x[from_rows, from_cols]
+                distance = (ys - near_y).astype(np.int64) ** 2 + (xs - near_x).astype(np.int64) ** 2
+                better = (near_y >= 0) & (distance < best)
+                seed_y = np.where(better, near_y, seed_y)
+                seed_x = np.where(better, near_x, seed_x)
+                best = np.where(better, distance, best)
+        step //= 2
+    return seed_y, seed_x
+
+
+def _fill(picture: Image, known: NDArray[np.bool_]) -> Image:
+    """``picture`` with each unknown pixel given the colour of the nearest known one, blurred:
+    the sky reaches up and the grass down. The model starts from these colours; from flat grey
+    it framed the photo like a window in a room. Only the layout matters, so the nearest pixel
+    is found on every fourth row and column (sixteen times less work) and the blur hides it."""
+    import numpy as np
+
+    if not known.any():
+        return np.full_like(picture, 127.0)
+    rows, cols = known.shape
+    step = 4 if known[::4, ::4].any() else 1
+    seed_y, seed_x = _nearest_known(known[::step, ::step])
+    nearest = picture[::step, ::step][seed_y, seed_x]
+    nearest = np.repeat(np.repeat(nearest, step, axis=0), step, axis=1)[:rows, :cols]
+    radius = max(step, rows // 64)
+    smooth = np.stack(
+        [_box_blur(_box_blur(nearest[..., c], radius), radius) for c in range(3)], axis=-1
+    )
+    result: Image = np.where(known[..., None], picture, smooth).astype(np.float32)
+    return result
+
+
 def _box_blur(values: NDArray[np.float32], radius: int) -> NDArray[np.float32]:
     """Mean of the ``2 radius + 1`` square around each pixel, the edges repeated outward."""
     import numpy as np
@@ -315,14 +386,15 @@ def complete_sphere(
         unknown = coverage < KNOWN
         if unknown.mean() < SKIP_UNKNOWN:
             continue
-        seen = render_view(sphere, view) / np.maximum(coverage, 1e-6)[..., None]
-        # Nothing known shows as mid grey: black would read as shadow to the model.
-        shown = np.where((coverage > 0.05)[..., None], seen, 127.0)
+        seen = (render_view(sphere, view) / np.maximum(coverage, 1e-6)[..., None]).astype(
+            np.float32
+        )
+        shown = _fill(seen, coverage > 0.05)
         painted = inpaint(
             shown.clip(0, 255).astype(np.uint8),
             _grow(unknown, PHOTO_MASK_GROWTH if view.facing == "front" else MASK_GROWTH),
             view_prompt(context, view),
-            NEGATIVE_PROMPT,
+            OUTDOOR_NEGATIVE_PROMPT if context.outdoor else NEGATIVE_PROMPT,
             seed + number,
         )
         layer, weight = project_view(
@@ -356,14 +428,15 @@ def complete_sphere(
 # ---------------------------------------------------------------- the model
 
 
-class DiffusersInpainter:
+class _Painter:
     """SDXL inpainting on the local CUDA GPU, loaded on first use. Within 6 GB of video
     memory: the UNet's weights are stored in 8-bit floats and widened layer by layer as it
     runs (in half precision its 4.9 GB plus the working memory overflow 6 GB, and the driver
     then spills into system memory, several times slower), the other parts wait in system
-    memory until they are needed and the VAE works in tiles."""
+    memory until they are needed and the VAE works in tiles. PyTorch may take at most
+    ``GPU_SHARE`` of the card, so the driver and other programs keep some."""
 
-    def __init__(self, model: str, vae: str, *, steps: int, guidance: float = 7.0) -> None:
+    def __init__(self, model: str, vae: str, *, steps: int, guidance: float) -> None:
         self.model = model
         self.vae = vae
         self.steps = steps
@@ -383,6 +456,7 @@ class DiffusersInpainter:
             ) from exc
         if not torch.cuda.is_available():
             raise MediaError("panorama.generator is local but PyTorch sees no CUDA GPU")
+        torch.cuda.set_per_process_memory_fraction(GPU_SHARE)
         started = time.perf_counter()
         vae = AutoencoderKL.from_pretrained(self.vae, torch_dtype=torch.float16)
         pipe = AutoPipelineForInpainting.from_pretrained(
@@ -398,46 +472,7 @@ class DiffusersInpainter:
         self._pipe = pipe
         return pipe
 
-    def __call__(
-        self,
-        picture: NDArray[np.uint8],
-        unknown: NDArray[np.bool_],
-        prompt: str,
-        negative: str,
-        seed: int,
-    ) -> NDArray[np.uint8]:
-        """Paint one view. The GPU can run out of memory at any step, most often when the
-        offload moves the next part of the model onto it (other programs use the card too):
-        the view is then tried again after its memory was freed, up to ``OOM_ATTEMPTS``."""
-        import gc
-
-        import torch
-
-        attempt = 1
-        while True:
-            try:
-                return self._paint(picture, unknown, prompt, negative, seed)
-            except (torch.OutOfMemoryError, torch.AcceleratorError) as exc:
-                if "out of memory" not in str(exc):
-                    raise
-                if attempt == OOM_ATTEMPTS:
-                    raise MediaError(
-                        f"the GPU ran out of memory {OOM_ATTEMPTS} times painting one view; close "
-                        "other programs that use it and run again (finished spheres are kept)"
-                    ) from exc
-                log.warning(
-                    "the GPU ran out of memory (attempt %d of %d); freeing it and trying again",
-                    attempt,
-                    OOM_ATTEMPTS,
-                )
-                attempt += 1
-                gc.collect()
-            finally:
-                # Blocks the last part of the model left cached: freed, the next part finds room
-                # in one piece.
-                torch.cuda.empty_cache()
-
-    def _paint(
+    def paint(
         self,
         picture: NDArray[np.uint8],
         unknown: NDArray[np.bool_],
@@ -460,11 +495,119 @@ class DiffusersInpainter:
             width=size,
             num_inference_steps=self.steps,
             guidance_scale=self.guidance,
-            strength=0.99,
+            strength=STRENGTH,
             generator=torch.Generator(device="cpu").manual_seed(seed),
         ).images[0]
         painted: NDArray[np.uint8] = np.asarray(result.convert("RGB"), dtype=np.uint8)
+        # Blocks the last part of the model left cached: freed, the next part finds room in
+        # one piece.
+        torch.cuda.empty_cache()
         return painted
+
+
+def _serve(
+    connection: Connection[Any, Any], model: str, vae: str, steps: int, guidance: float
+) -> None:
+    """The child process that holds the model: paints the views it is sent until it gets
+    None. After a CUDA error the GPU is unusable for the whole process (even freeing memory
+    fails), so on any error it reports and ends; the parent starts a fresh one."""
+    painter = _Painter(model, vae, steps=steps, guidance=guidance)
+    while (request := connection.recv()) is not None:
+        try:
+            connection.send(("painted", painter.paint(*request)))
+        except Exception as exc:
+            status = "out of memory" if "out of memory" in str(exc) else "failed"
+            connection.send((status, f"{type(exc).__name__}: {exc}"))
+            return
+
+
+# The child process's entry point: (connection, model, vae, steps, guidance).
+Serve = Callable[["Connection[Any, Any]", str, str, int, float], None]
+
+
+class DiffusersInpainter:
+    """Paints views with ``_Painter`` in a child process (``serve``). The GPU runs out of
+    memory now and then (other programs use the card too), and a process whose CUDA failed
+    cannot use the GPU again: the child is then replaced by a fresh one and the view painted
+    again, up to ``OOM_ATTEMPTS`` times. ``close`` ends the child and frees its memory."""
+
+    def __init__(
+        self,
+        model: str,
+        vae: str,
+        *,
+        steps: int,
+        guidance: float = 7.0,
+        serve: Serve = _serve,
+    ) -> None:
+        self.model = model
+        self.vae = vae
+        self.steps = steps
+        self.guidance = guidance
+        self._serve = serve
+        self._process: BaseProcess | None = None
+        self._connection: Connection[Any, Any] | None = None
+
+    def __call__(
+        self,
+        picture: NDArray[np.uint8],
+        unknown: NDArray[np.bool_],
+        prompt: str,
+        negative: str,
+        seed: int,
+    ) -> NDArray[np.uint8]:
+        for attempt in range(1, OOM_ATTEMPTS + 1):
+            connection = self._start()
+            try:
+                connection.send((picture, unknown, prompt, negative, seed))
+                status, value = connection.recv()
+            except (EOFError, OSError):
+                status, value = "out of memory", "the model's process ended without an answer"
+            if status == "painted":
+                painted: NDArray[np.uint8] = value
+                return painted
+            self.close()
+            if status != "out of memory":
+                raise MediaError(f"painting a view failed: {value}")
+            if attempt < OOM_ATTEMPTS:
+                log.warning(
+                    "the GPU ran out of memory (attempt %d of %d, %s); starting the model again",
+                    attempt,
+                    OOM_ATTEMPTS,
+                    value,
+                )
+        raise MediaError(
+            f"the GPU ran out of memory {OOM_ATTEMPTS} times painting one view; close other "
+            "programs that use it and run again (finished spheres are kept)"
+        )
+
+    def _start(self) -> Connection[Any, Any]:
+        if self._connection is None:
+            context = multiprocessing.get_context("spawn")
+            parent, child = context.Pipe()
+            process = context.Process(
+                target=self._serve,
+                args=(child, self.model, self.vae, self.steps, self.guidance),
+                name="staylens-local-model",
+                daemon=True,
+            )
+            process.start()
+            child.close()
+            self._process, self._connection = process, parent
+        return self._connection
+
+    def close(self) -> None:
+        """End the child process, if one runs."""
+        if self._connection is not None:
+            with contextlib.suppress(OSError):
+                self._connection.send(None)
+            self._connection.close()
+        if self._process is not None:
+            self._process.join(timeout=60)
+            if self._process.is_alive():
+                self._process.terminate()  # this process's own child, by its handle
+                self._process.join(timeout=10)
+        self._process = self._connection = None
 
 
 class LocalSphereGenerator:
@@ -472,15 +615,19 @@ class LocalSphereGenerator:
 
     # Raise it when the views, the masks or the blending change: spheres made the old way are
     # then made again instead of being found in the cache.
-    method = "views-4"
+    method = "views-7"
 
     def __init__(self, cfg: AppConfig, inpaint: Inpainter | None = None) -> None:
         settings = cfg.panorama
         self.cfg = cfg
         self.model = f"local:{settings.local_model}"
-        self._inpaint = inpaint or DiffusersInpainter(
-            settings.local_model, settings.local_vae, steps=settings.steps
-        )
+        self._diffusers: DiffusersInpainter | None = None
+        if inpaint is None:
+            self._diffusers = DiffusersInpainter(
+                settings.local_model, settings.local_vae, steps=settings.steps
+            )
+            inpaint = self._diffusers
+        self._inpaint = inpaint
 
     def generate_sphere(
         self,
@@ -506,15 +653,22 @@ class LocalSphereGenerator:
                 (target, round(picture.height * target / picture.width)), PilImage.LANCZOS
             )
         started = time.perf_counter()
-        sphere = complete_sphere(
-            np.asarray(picture, dtype=np.float32),
-            hfov=hfov,
-            pitch=pitch,
-            width=width,
-            context=context,
-            inpaint=self._inpaint,
-            seed=seed,
-        )
+        try:
+            sphere = complete_sphere(
+                np.asarray(picture, dtype=np.float32),
+                hfov=hfov,
+                pitch=pitch,
+                width=width,
+                context=context,
+                inpaint=self._inpaint,
+                seed=seed,
+            )
+        finally:
+            # The model process holds about 8 GB of memory and 3 GB of the GPU: freed between
+            # spheres and while the films render; the next sphere starts it again (half a
+            # minute).
+            if self._diffusers is not None:
+                self._diffusers.close()
         log.info("local sphere for %s painted in %.1fs", photo.name, time.perf_counter() - started)
         buffer = io.BytesIO()
         PilImage.fromarray(sphere).save(buffer, format="PNG")

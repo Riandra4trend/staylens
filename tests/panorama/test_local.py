@@ -1,4 +1,5 @@
-"""The local generator's geometry and view loop, with a fake painter instead of the GPU model."""
+"""The local generator: its geometry and view loop with a fake painter instead of the GPU
+model, and the replacement of the model's process with fake processes."""
 
 from __future__ import annotations
 
@@ -11,8 +12,12 @@ import pytest
 from staylens.errors import MediaError
 from staylens.panorama.canvas import photo_projection, photo_vfov
 from staylens.panorama.local import (
+    OOM_ATTEMPTS,
     VIEWS,
+    DiffusersInpainter,
+    Serve,
     View,
+    _fill,
     complete_sphere,
     project_view,
     render_view,
@@ -21,6 +26,8 @@ from staylens.panorama.local import (
 from staylens.panorama.prompt import Directions, SceneContext
 
 np = pytest.importorskip("numpy")
+# At the top of tests/, so the spawned model process imports it under the same name.
+model_processes = pytest.importorskip("model_processes")
 
 ROOM = SceneContext(title="Main bedroom", outdoor=False, surroundings="a wardrobe to the left")
 GARDEN = SceneContext(title="Garden", outdoor=True)
@@ -189,3 +196,69 @@ def test_views_cover_the_whole_sphere() -> None:
         )  # fmt: skip
         covered = np.maximum(covered, weight)
     assert covered.min() == 1.0
+
+
+def test_unknown_pixels_start_from_the_colours_around_them() -> None:
+    """Sky above, grass below: the model's starting picture continues them outward instead of
+    surrounding the known part with grey (it then painted the photo as a window in a room)."""
+    sky, grass = (90.0, 140.0, 230.0), (60.0, 160.0, 60.0)
+    picture = np.zeros((50, 70, 3), dtype=np.float32)  # not a power of two on either side
+    picture[:25], picture[25:] = sky, grass
+    known = np.zeros((50, 70), dtype=bool)
+    known[15:35, 25:45] = True
+
+    filled = _fill(np.where(known[..., None], picture, 0.0), known)
+
+    assert np.array_equal(filled[known], picture[known])
+    assert np.abs(filled[1, 1] - sky).max() < 1 and np.abs(filled[1, 68] - sky).max() < 1
+    assert np.abs(filled[48, 1] - grass).max() < 1 and np.abs(filled[48, 68] - grass).max() < 1
+
+
+def painter(tmp_path: Path, serve: Serve) -> tuple[DiffusersInpainter, Path]:
+    """An inpainter whose model processes run ``serve``; the log counts how many started."""
+    log = tmp_path / "processes.log"
+    return DiffusersInpainter(str(log), "vae", steps=1, serve=serve), log
+
+
+def started(log: Path) -> int:
+    return len(log.read_text().splitlines())
+
+
+VIEW = (np.zeros((8, 8, 3), dtype=np.uint8), np.ones((8, 8), dtype=bool), "prompt", "neg", 7)
+
+
+def test_a_model_process_out_of_memory_is_replaced_and_the_view_painted_again(
+    tmp_path: Path,
+) -> None:
+    paint, log = painter(tmp_path, model_processes.out_of_memory_once)
+    try:
+        first, second = paint(*VIEW), paint(*VIEW)
+    finally:
+        paint.close()
+
+    assert int(first[0, 0, 0]) == 7 and int(second[0, 0, 0]) == 7
+    assert started(log) == 2  # the replacement went on painting the next view too
+
+
+def test_a_model_process_that_ends_without_an_answer_is_replaced(tmp_path: Path) -> None:
+    paint, log = painter(tmp_path, model_processes.dies_once)
+    try:
+        painted = paint(*VIEW)
+    finally:
+        paint.close()
+
+    assert int(painted[0, 0, 0]) == 7 and started(log) == 2
+
+
+def test_out_of_memory_every_time_stops_the_run_with_what_to_do(tmp_path: Path) -> None:
+    paint, log = painter(tmp_path, model_processes.always_out_of_memory)
+    with pytest.raises(MediaError, match="close other programs that use it"):
+        paint(*VIEW)
+    assert started(log) == OOM_ATTEMPTS
+
+
+def test_any_other_failure_stops_the_run_at_once_with_its_reason(tmp_path: Path) -> None:
+    paint, log = painter(tmp_path, model_processes.fails)
+    with pytest.raises(MediaError, match="the model's files are damaged"):
+        paint(*VIEW)
+    assert started(log) == 1
