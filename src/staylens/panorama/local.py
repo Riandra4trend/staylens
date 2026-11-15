@@ -56,6 +56,7 @@ PHOTO_MASK_GROWTH = 64
 BLEND_DEG = 1.5  # known border that fades into a new view; wider fades showed double images
 SKIP_UNKNOWN = 0.005  # a view with less unknown than this share is left as it is
 KNOWN = 0.98  # a sphere pixel counts as known from this coverage
+OOM_ATTEMPTS = 3  # a view is painted again after the GPU ran out of memory, this often in all
 NEGATIVE_PROMPT = (
     "people, person, text, watermark, logo, signature, frame, border, blurry, distorted, "
     "warped, fisheye, lowres, cartoon, painting, drawing"
@@ -398,6 +399,45 @@ class DiffusersInpainter:
         return pipe
 
     def __call__(
+        self,
+        picture: NDArray[np.uint8],
+        unknown: NDArray[np.bool_],
+        prompt: str,
+        negative: str,
+        seed: int,
+    ) -> NDArray[np.uint8]:
+        """Paint one view. The GPU can run out of memory at any step, most often when the
+        offload moves the next part of the model onto it (other programs use the card too):
+        the view is then tried again after its memory was freed, up to ``OOM_ATTEMPTS``."""
+        import gc
+
+        import torch
+
+        attempt = 1
+        while True:
+            try:
+                return self._paint(picture, unknown, prompt, negative, seed)
+            except (torch.OutOfMemoryError, torch.AcceleratorError) as exc:
+                if "out of memory" not in str(exc):
+                    raise
+                if attempt == OOM_ATTEMPTS:
+                    raise MediaError(
+                        f"the GPU ran out of memory {OOM_ATTEMPTS} times painting one view; close "
+                        "other programs that use it and run again (finished spheres are kept)"
+                    ) from exc
+                log.warning(
+                    "the GPU ran out of memory (attempt %d of %d); freeing it and trying again",
+                    attempt,
+                    OOM_ATTEMPTS,
+                )
+                attempt += 1
+                gc.collect()
+            finally:
+                # Blocks the last part of the model left cached: freed, the next part finds room
+                # in one piece.
+                torch.cuda.empty_cache()
+
+    def _paint(
         self,
         picture: NDArray[np.uint8],
         unknown: NDArray[np.bool_],
