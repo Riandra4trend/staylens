@@ -228,7 +228,7 @@ class PanoramaConfig(Model):
     previews: bool = Field(
         default=False,
         description="Make preview pages (teaser and preview tour) from spheres too. With the "
-        "default model a sphere costs about USD 0.09 of Workers AI, so about 0.5 per preview",
+        "default model a sphere costs about USD 0.08 of Workers AI, so about 0.4 per preview",
     )
     model: str = Field(
         default="@cf/black-forest-labs/flux-2-dev",

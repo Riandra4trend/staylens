@@ -133,6 +133,46 @@ def create_order(db: Registry, cfg: AppConfig, config: TourConfig, media_root: P
     return db.create_tour(tour_id, stored, str(media_root.resolve()))
 
 
+# Steps a replaced order runs again. notify is left as it is: the owner was told the address
+# once, and it does not change.
+REBUILT_STEPS = ("validate", "media", "build", "repo", "deploy", "verify")
+
+
+def replace_order(
+    db: Registry, cfg: AppConfig, tour_id: str, config: TourConfig, media_root: Path
+) -> TourRecord:
+    """Make ``config`` the order of the existing tour ``tour_id`` and queue it to be built
+    again: same id, address and repository. The current site stays online until the new one
+    is deployed. ProvisionError when the tour does not exist or ``config`` is for another
+    slug."""
+    existing = db.get_tour(tour_id)
+    if existing is None or existing.tour_id != tour_id:
+        raise ProvisionError("validate", f"no tour with id {tour_id}", retryable=False)
+    if config.slug != existing.slug:
+        raise ProvisionError(
+            "validate",
+            f"tour {tour_id} lives at {existing.slug!r}; an order for {config.slug!r} cannot "
+            "replace it",
+            retryable=False,
+        )
+    stored = config.model_copy(update={"id": tour_id})
+    if stored.owner is None and existing.config.owner is not None:
+        # An order that names no owner keeps the one the tour was sold to.
+        stored = stored.model_copy(update={"owner": existing.config.owner})
+    db.update_tour(
+        tour_id,
+        config=stored,
+        media_root=str(media_root.resolve()),
+        status="queued",
+        error=None,
+    )
+    for key in REBUILT_STEPS:
+        db.set_step(tour_id, key, "pending", output={})
+    record = db.get_tour(tour_id)
+    assert record is not None
+    return record
+
+
 # ------------------------------------------------------------ steps
 
 

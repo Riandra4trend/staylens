@@ -98,6 +98,7 @@ python -m staylens edge deploy                 # deploy staged previews and tour
 python -m staylens tours list
 python -m staylens tours status <slug>
 python -m staylens tours provision <slug>      # resume a failed order
+python -m staylens tours order ... --replace   # rebuild a live tour in place from a new order
 python -m staylens tours remove <slug>         # take a tour offline (repository is kept)
 ```
 
@@ -114,3 +115,5 @@ curl.exe -H "Host: <slug>.<base_domain>" http://127.0.0.1:8787/tour.json
 `npx wrangler rollback` in `workspace\edge` returns all traffic to the previous Worker version, including the previous set of files. Then fix the cause and deploy again.
 
 After `tours remove`, the tour's address answers 404. If the host should disappear from the zone as well, delete its Custom Domain under Workers & Pages > `<worker_name>` > Settings > Domains & Routes.
+
+The tour's repository is kept and stays bound to the removed tour's id, so a new tour under the same slug is refused at the `repo` step until the repository is renamed or deleted. To update a tour, do not remove it: order it again with `--replace` (`tours order --lead <lead> --slug <slug> --replace`). The order is rebuilt in place under the same id, address and repository, the current version stays online until the new one is deployed, and the owner is not emailed again.

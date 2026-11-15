@@ -55,7 +55,7 @@ A listing photo shows about a quarter of a room. For the delivered film and tour
 
 The tour labels every generated scene ("Areas outside the original photo are AI-generated"); `panorama.disclose: false` removes the label, which you should only do for spheres the owner has approved. The film turns the camera through the sphere (`video.pano_sweep_deg`, default 100 degrees) instead of panning inside the photo.
 
-Spheres are generated with Workers AI (FLUX.2 [dev]) in the Cloudflare account that owns your domain, through the same sign-in as deploys: no extra key. A 1920 x 960 sphere costs about 8,000 Neurons, USD 0.09. The free 10,000 Neurons a day cover one sphere; anything more needs the Workers Paid plan (USD 5 a month, then USD 0.011 per 1,000 Neurons). A 10-scene tour costs about USD 0.90, made once and cached. Preview pages stay on the plain photos unless `panorama.previews` is on (about USD 0.50 per preview).
+Spheres are generated with Workers AI (FLUX.2 [dev]) in the Cloudflare account that owns your domain, through the same sign-in as deploys: no extra key. A 1920 x 960 sphere measured about 7,000 Neurons, USD 0.08, so a 10-scene tour is about USD 0.80, made once and cached. The free 10,000 Neurons a day are not enough in practice: they cover one sphere, and after a day of tests that went over them the account was still refused the next day although it had used nothing since. Plan on the Workers Paid plan (USD 5 a month, then USD 0.011 per 1,000 Neurons). Preview pages stay on the plain photos unless `panorama.previews` is on (about USD 0.40 per preview).
 
 Generated surroundings are a plausible continuation, not a record: a wardrobe or a door may sit where the real room has none. Notes such as "glass door to the pool behind the camera", other photos of the same room and a floor plan make them closer to the truth; the owner should see the spheres before they go live.
 
@@ -78,7 +78,7 @@ Generated surroundings are a plausible continuation, not a record: a wardrobe or
 
 A brief can list the photos one by one with a room name, a caption for the film, a note on what is around the camera, indoors or out and the camera's spot on the floor plan; the film and the tour then follow that order. The floor plan is shown in the tour as a map with a marker per room. For a listing address, notes refer to photo numbers (`leads photos`).
 
-Then make what was sold: `film <lead>` for the film only, `tours order --lead <lead> --slug <name>` for the tour, or both.
+Then make what was sold: `film <lead>` for the film only, `tours order --lead <lead> --slug <name>` for the tour, or both. Run `film` first when both were sold: the tour reuses its spheres. To bring a live tour up to date (new photos, 360 spheres) order it again with `--replace`: same address and repository, and the current version stays online until the new one is deployed. Do not remove a tour to rebuild it: its repository still belongs to the removed tour, so a new order under the same slug is refused.
 
 ## Measured run
 

@@ -32,8 +32,8 @@ from staylens.panorama.context import property_context, scene_infos
 from staylens.previews import build_preview, new_token, preview_url
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
-from staylens.provision.runner import ProvisionDeps, create_order, run_tour
-from staylens.provision.slugs import PublicDnsTransport
+from staylens.provision.runner import ProvisionDeps, create_order, replace_order, run_tour
+from staylens.provision.slugs import PublicDnsTransport, validate_slug
 from staylens.reasoning.engine import ReasoningEngine
 from staylens.schemas.brief import LeadBrief
 from staylens.schemas.common import utcnow
@@ -655,15 +655,20 @@ def order_from_lead(
     title: str | None = None,
     subtitle: str | None = None,
     with_spheres: bool = True,
+    replace: bool = False,
 ) -> TourRecord:
     """Order the full tour for a lead: every storyboard scene up to ``video.full_shots``, no
     preview mark, each scene a 360 sphere when ``panorama.enabled`` is on (and
     ``with_spheres``), placed on the brief's floor plan when there is one. The booking button
     defaults to the listing the lead came from (an http address; photos from disk have none).
     ``title`` replaces the listing's name (an OTA title is rarely the name the owner uses) and
-    leads the default slug; ``subtitle`` replaces the storyboard's tagline."""
-    lead_dir, photos, storyboard = lead_material(app, lead)
+    leads the default slug; ``subtitle`` replaces the storyboard's tagline. With ``replace``,
+    the tour that already has the slug is rebuilt from this order in place (``replace_order``).
+    The slug is checked before anything is downloaded or generated."""
     listing = lead.listing.model_copy(update={"name": title}) if title else lead.listing
+    final_slug = slug or default_slug(listing)
+    existing = _tour_to_replace(app, final_slug, replace)
+    lead_dir, photos, storyboard = lead_material(app, lead)
     if contact is None:
         own = listing.website or listing.url
         contact = TourContact(booking_url=own if own.startswith(("https://", "http://")) else None)
@@ -679,7 +684,7 @@ def order_from_lead(
         photos,
         storyboard,
         app.cfg,
-        slug=slug or default_slug(listing),
+        slug=final_slug,
         preview=False,
         max_scenes=app.cfg.video.full_shots,
         owner=owner,
@@ -689,11 +694,37 @@ def order_from_lead(
         positions=spheres.positions,
         plan=spheres.plan,
     )
+    if existing is not None:
+        return replace_order(app.db, app.cfg, existing.tour_id, config, lead_dir)
     return create_order(app.db, app.cfg, config, lead_dir)
 
 
-def order_from_config(app: App, config: TourConfig, media_root: Path) -> TourRecord:
+def order_from_config(
+    app: App, config: TourConfig, media_root: Path, *, replace: bool = False
+) -> TourRecord:
+    """Order a tour from a filled-in order form. With ``replace``, the tour that already has
+    the slug is rebuilt from it in place."""
+    existing = _tour_to_replace(app, config.slug, replace)
+    if existing is not None:
+        return replace_order(app.db, app.cfg, existing.tour_id, config, media_root)
     return create_order(app.db, app.cfg, config, media_root)
+
+
+def _tour_to_replace(app: App, slug: str, replace: bool) -> TourRecord | None:
+    """The tour an order for ``slug`` replaces, or None for a new tour. A slug that is in use
+    is refused unless ``replace`` is set: a removed tour's repository still belongs to it, so
+    building a tour in place is the way to update one."""
+    existing = app.db.get_tour(slug)
+    if existing is not None and existing.slug == slug:
+        if replace:
+            return existing
+        raise ConfigError(
+            f"slug {slug!r} belongs to tour {existing.tour_id} ({existing.status}); order with "
+            "--replace to rebuild that tour from this order: its address and repository stay, "
+            "and it stays online until the new version is deployed"
+        )
+    validate_slug(slug, app.db, app.cfg)
+    return None
 
 
 def provision(app: App, tour_id: str, *, mailer: Mailer | None) -> TourRecord:

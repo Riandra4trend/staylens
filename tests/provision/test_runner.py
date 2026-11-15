@@ -20,7 +20,13 @@ from staylens.panorama import PanoramaMaker, SceneContext
 from staylens.provision import CommandResult
 from staylens.provision.edge import EdgeHost
 from staylens.provision.github import GitHubHost
-from staylens.provision.runner import STEPS, ProvisionDeps, create_order, run_tour
+from staylens.provision.runner import (
+    STEPS,
+    ProvisionDeps,
+    create_order,
+    replace_order,
+    run_tour,
+)
 from staylens.schemas.leads import Listing, PreviewRecord
 from staylens.schemas.media import LocalPanorama, LocalPhoto
 from staylens.schemas.outreach import OutgoingEmail, SendResult
@@ -797,3 +803,49 @@ def test_a_slug_whose_host_already_belongs_to_something_else_is_not_attached(
     assert "already resolve" in record.error
     assert world.sleeps == []
     assert world.wrangler_runs == 0
+
+
+# ------------------------------------------------------------ replacing an order
+
+
+def test_a_replaced_order_rebuilds_the_live_tour_in_place(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory, workspace: Workspace
+) -> None:
+    first = order(world, db, media_root, make_tour)
+    assert world.run(db, first.tour_id).status == "live"
+    world.resolving.add("villa-sol.example.com")  # the record its deploy created
+    scenes = [{"id": "suite", "title": "Suite", "source": "photos/Suite.PNG"}]
+
+    queued = replace_order(
+        db, world.cfg, first.tour_id, make_tour(scenes=scenes, owner=None), media_root
+    )
+
+    assert (queued.tour_id, queued.status) == (first.tour_id, "queued")
+    assert statuses(db, first.tour_id) == {
+        "validate": "pending", "media": "pending", "build": "pending", "repo": "pending",
+        "deploy": "pending", "verify": "pending", "notify": "done",
+    }  # fmt: skip
+    rebuilt = world.run(db, first.tour_id)
+
+    assert rebuilt.status == "live", rebuilt.error
+    assert [scene.id for scene in rebuilt.config.scenes] == ["suite"]
+    # The owner the tour was sold to stays on it and is not told the same address twice.
+    assert rebuilt.config.owner is not None and rebuilt.config.owner.email == OWNER["email"]
+    assert len(world.sent) == 1
+    # Same repository, adopted by its tour id, and the site in the Worker is the new one.
+    ensured = [call for call in world.repo_calls if call[0] == "ensure"]
+    assert ensured == [("ensure", "staylens-tour-villa-sol", first.tour_id)] * 2
+    published = workspace.edge_sites_dir / "villa-sol"
+    assert sorted(path.name for path in (published).iterdir()) == ["index.html", "tour.json"]
+    assert world.builds[-1][0].scenes[0].source == "scenes/suite.png"
+
+
+def test_an_order_for_another_slug_cannot_replace_a_tour(
+    world: World, db: Registry, media_root: Path, make_tour: TourFactory
+) -> None:
+    first = order(world, db, media_root, make_tour)
+
+    with pytest.raises(ProvisionError, match="lives at 'villa-sol'") as caught:
+        replace_order(db, world.cfg, first.tour_id, make_tour("casa-luna"), media_root)
+    assert caught.value.retryable is False
+    assert db.get_tour(first.tour_id) == first

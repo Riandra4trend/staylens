@@ -12,10 +12,12 @@ import pytest
 from staylens import pipeline
 from staylens.app import App
 from staylens.config import AppConfig
+from staylens.errors import ConfigError
 from staylens.fetch.http import HttpFetcher
 from staylens.fetch.throttle import HostThrottle
 from staylens.schemas.common import utcnow
 from staylens.schemas.leads import LeadRecord, LeadStage, Listing, Photo, PreviewRecord, SearchQuery
+from staylens.schemas.tour import TourConfig
 
 CONTACT_PAGE = (
     "<html><head><title>Villa Kayu Raja</title></head><body>"
@@ -183,3 +185,41 @@ def test_a_preview_that_never_answers_stays_unpublished_after_the_timeout(app: A
     stored = app.db.get_preview(lead.lead_id)
     assert stored is not None and stored.published_at is None
     assert stage_of(app, lead) == "media_ready"
+
+
+def tour_order(slug: str = "villa-sol") -> TourConfig:
+    return TourConfig.model_validate(
+        {
+            "slug": slug,
+            "title": "Villa Sol",
+            "scenes": [{"id": "pool", "title": "Pool", "source": "photos/pool.jpg"}],
+        }
+    )
+
+
+def test_a_taken_slug_is_refused_before_any_photo_or_sphere_is_made(
+    app: App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    taken = pipeline.order_from_config(app, tour_order(), tmp_path)
+    lead = add_lead(app)
+
+    def costly(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("the lead's photos were prepared for an order that cannot be placed")
+
+    monkeypatch.setattr(pipeline, "lead_material", costly)
+
+    with pytest.raises(ConfigError, match=rf"belongs to tour {taken.tour_id}.*--replace"):
+        pipeline.order_from_lead(app, lead, slug="villa-sol", owner=None, contact=None)
+    with pytest.raises(ConfigError, match="--replace"):
+        pipeline.order_from_config(app, tour_order(), tmp_path)
+
+
+def test_replace_rebuilds_the_tour_that_has_the_slug(app: App, tmp_path: Path) -> None:
+    taken = pipeline.order_from_config(app, tour_order(), tmp_path)
+
+    again = pipeline.order_from_config(app, tour_order(), tmp_path / "new", replace=True)
+    fresh = pipeline.order_from_config(app, tour_order("casa-luna"), tmp_path, replace=True)
+
+    assert again.tour_id == taken.tour_id
+    assert again.media_root == str((tmp_path / "new").resolve())
+    assert fresh.tour_id != taken.tour_id and fresh.slug == "casa-luna"

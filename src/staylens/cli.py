@@ -891,6 +891,14 @@ def tours_order(
     booking_url: Annotated[str | None, typer.Option("--booking-url")] = None,
     whatsapp: Annotated[str | None, typer.Option("--whatsapp")] = None,
     go: Annotated[bool, typer.Option("--provision/--queue", help="Provision right away")] = True,
+    replace: Annotated[
+        bool,
+        typer.Option(
+            "--replace",
+            help="The slug already has a tour: rebuild that tour from this order. Same address "
+            "and repository; the current version stays online until the new one is deployed",
+        ),
+    ] = False,
 ) -> None:
     """Record a purchased tour, from a lead's photos or from an order form, and provision it."""
     with open_app(ctx) as loaded:
@@ -902,7 +910,9 @@ def tours_order(
                 order = TourConfig.model_validate(data)
             except ValueError as exc:
                 raise ConfigError(f"invalid order form {config_file}: {exc}") from exc
-            tour = pipeline.order_from_config(loaded, order, media_dir or config_file.parent)
+            tour = pipeline.order_from_config(
+                loaded, order, media_dir or config_file.parent, replace=replace
+            )
         else:
             record = loaded.db.get_lead(lead or "")
             if record is None:
@@ -918,9 +928,16 @@ def tours_order(
                     email=owner_email,
                 )
             tour = pipeline.order_from_lead(
-                loaded, record, slug=slug, owner=owner, contact=contact, title=title
+                loaded,
+                record,
+                slug=slug,
+                owner=owner,
+                contact=contact,
+                title=title,
+                replace=replace,
             )
-        console.print(f"order {tour.tour_id} queued for [bold]{tour.slug}[/]")
+        verb = "rebuild of" if tour.live_at is not None else "order"
+        console.print(f"{verb} {tour.tour_id} queued for [bold]{tour.slug}[/]")
         if go:
             _provision(loaded, tour.tour_id, notify=True)
 
@@ -993,7 +1010,12 @@ def tours_remove(
         else:
             console.print("Run `edge deploy` to take it offline.")
         if record.repo:
-            console.print(f"Repository kept: https://github.com/{record.repo}")
+            console.print(
+                f"Repository kept: https://github.com/{record.repo}. It belongs to the removed "
+                "tour, so a new tour under this slug needs it renamed or removed first; to "
+                "update a tour, order it again with --replace instead of removing it",
+                highlight=False,
+            )
 
 
 @tours_app.command("form")
